@@ -136,7 +136,7 @@ use. You can read or export the results there.
 
 **Stats** holds one number, `QuizzesCompleted`: every quiz finished by anyone,
 practice rounds and event quizzes together (a quiz abandoned half way is not
-counted).
+counted). The shared total appears as "Quizzes completed" on Practice and Group Quiz.
 Counting starts from when this setup is done. If you later change `Code.gs`, use
 **Deploy > Manage deployments > Edit > New version** so the URL stays the same.
 

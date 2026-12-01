@@ -112,6 +112,7 @@
       sending: 'Sending your score…',
       sendFail: 'Your score could not be sent. Check your connection.',
       retry: 'Try again',
+      completed: 'Quizzes completed',
       loading: 'Loading…',
       notFound: 'This event link is not valid.',
       loadFail: 'The event could not be loaded. Check your connection.',
@@ -242,6 +243,7 @@
       sending: 'உங்கள் மதிப்பெண் அனுப்பப்படுகிறது…',
       sendFail: 'உங்கள் மதிப்பெண்ணை அனுப்ப முடியவில்லை. இணைய இணைப்பைச் சரிபார்க்கவும்.',
       retry: 'மீண்டும் முயல்',
+      completed: 'முடிக்கப்பட்ட வினாடி வினாக்கள்',
       loading: 'ஏற்றப்படுகிறது…',
       notFound: 'இந்த நிகழ்வு இணைப்பு செல்லுபடியாகாது.',
       loadFail: 'நிகழ்வை ஏற்ற முடியவில்லை. இணைய இணைப்பைச் சரிபார்க்கவும்.',
@@ -368,6 +370,7 @@
       sending: 'మీ మార్కులు పంపబడుతున్నాయి…',
       sendFail: 'మీ మార్కులు పంపలేకపోయాము. ఇంటర్నెట్ కనెక్షన్ సరిచూడండి.',
       retry: 'మళ్లీ ప్రయత్నించు',
+      completed: 'పూర్తయిన క్విజ్‌లు',
       loading: 'లోడ్ అవుతోంది…',
       notFound: 'ఈ ఈవెంట్ లింక్ చెల్లదు.',
       loadFail: 'ఈవెంట్‌ను లోడ్ చేయలేకపోయాము. ఇంటర్నెట్ కనెక్షన్ సరిచూడండి.',
@@ -480,6 +483,7 @@
   let errorText = '';
   let joinLang = '';    // language picked on the join screen, before the player record exists
   let routeSeq = 0;     // counts navigations, so a slow load can tell it has been overtaken
+  let completed = null;
   let booted = false;  // false during the first paint, so the page does not jump past the logo
 
   // An event is always played in the language it was created in.
@@ -1121,6 +1125,16 @@
     return L().summary(event.count, all[event.from - 1].ref, all[event.to - 1].ref);
   }
 
+  async function updateCompleted(action) {
+    if (!Api.ready()) return;
+    try {
+      const result = await Api.call(action);
+      if (!Number.isSafeInteger(result.completed) || result.completed < 0) return;
+      completed = Math.max(completed ?? 0, result.completed);
+      if (view === 'setup' || view === 'group') $('#hero').innerHTML = heroHtml();
+    } catch (e) { /* keep the last known total */ }
+  }
+
   /* Hash routes: #e=ID opens the quiz, #board=ID the leaderboard. */
   async function route() {
     const hash = location.hash;
@@ -1134,6 +1148,7 @@
       event = board = player = null;
       view = !hash || hash === '#memorize' ? 'memo' : hash === '#group' ? 'group' : 'setup';
       render(true);
+      if (view === 'setup' || view === 'group') updateCompleted('stats');
       return;
     }
     const id = m[2];
@@ -1461,8 +1476,9 @@
   /* ---- Banner + menu bar ------------------------------------------------ */
   function heroHtml() {
     const s = L();
-    const title = (eyebrow, h1, extra) => `<p class="eyebrow">${esc(eyebrow)}</p>
-      <div class="hero-row"><div class="hero-text"><h1>${esc(h1)}</h1>${extra || ''}</div></div>`;
+    const completedPill = completed === null ? '' : `<span class="score-pill">${esc(s.completed)} <b>${completed.toLocaleString('en-IN')}</b></span>`;
+    const title = (eyebrow, h1, extra = '', pill = '') => `<p class="eyebrow">${esc(eyebrow)}</p>
+      <div class="hero-row"><div class="hero-text"><h1>${esc(h1)}</h1>${extra}</div>${pill}</div>`;
     if (view === 'game') {
       const q = game.qs[game.i];
       const done = game.i + (q.done ? 1 : 0);
@@ -1489,7 +1505,7 @@
         </div>`;
     }
     if (view === 'created') return title(s.created, event.title);
-    if (view === 'group') return title(s.church, s.group, `<p class="hero-sub">${esc(s.groupSub)}</p>`);
+    if (view === 'group') return title(s.church, s.group, `<p class="hero-sub">${esc(s.groupSub)}</p>`, completedPill);
     if (view === 'join') return title(s.group, event.title);
     if (view === 'board') return title(s.board, event.title, `<p class="hero-sub">${esc(eventSummary())}</p>`);
     if (view === 'memo') {
@@ -1500,6 +1516,7 @@
     return `<p class="eyebrow">${esc(s.church)}</p>
       <div class="hero-row">
         <div class="hero-text"><h1>${esc(s.title)}</h1><p class="script">${esc(s.tagline)}</p><p class="hero-sub">${esc(s.sub)}</p></div>
+        ${completedPill}
       </div>`;
   }
 
@@ -1706,7 +1723,7 @@
       if (event) return finishEvent();
       view = 'results';
       render(true);
-      if (Api.ready()) Api.call('practiceDone').catch(() => {}); // results remain available offline
+      updateCompleted('practiceDone');
     },
   };
 

@@ -118,6 +118,8 @@ html[data-view="game"] .nav-links { justify-content: flex-end; }
   background: rgba(255, 255, 255, 0.7); color: var(--secondary); font-weight: 500;
 }
 .score-pill b { font-size: 24px; font-weight: 600; }
+:is(html[data-view="setup"], html[data-view="group"]) .score-pill { gap: 6px; padding: 6px 16px; font-size: 14px; }
+:is(html[data-view="setup"], html[data-view="group"]) .score-pill b { font-size: 20px; }
 .progress { height: 10px; border-radius: 10px; background: rgba(255, 255, 255, 0.6); overflow: hidden; }
 .progress i { display: block; height: 100%; border-radius: 10px; background: var(--bronze); transition: width 0.25s; }
 html[data-view="game"] .hero-inner { padding-block: 16px 22px; gap: 8px; }
