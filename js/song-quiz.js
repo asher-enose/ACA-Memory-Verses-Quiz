@@ -57,7 +57,7 @@
           const lyricKey = clean(text);
           const meaningKey = clean(meaning);
           const v = { ...base, text, meaning };
-          const choices = (type, prompt, correct, wrong, detail = '') => {
+          const choices = (type, prompt, correct, wrong, detail = '', target = v) => {
             const used = new Set([clean(correct), '']);
             const distinct = [];
             const offset = (song.n * 31 + si * 13 + li * 7) % wrong.length;
@@ -68,7 +68,7 @@
               used.add(key);
               distinct.push(item);
             }
-            if (distinct.length >= 3) add(type, li, v, { prompt, correct, wrong: distinct, detail });
+            if (distinct.length >= 3) add(type, li, target, { prompt, correct, wrong: distinct, detail });
           };
           const otherSongs = safeLyrics(song, lyricKey);
           const parts = words(text);
@@ -89,9 +89,11 @@
             }
           }
           if (li + 1 < stanza.length && stanzaText.filter((line) => clean(line) === lyricKey).length === 1) {
-            const next = stanza[li + 1][0];
+            const [next, nextMeaning] = stanza[li + 1];
+            const prompt = stanzaText.map((line, i) => i === li + 1 ? null : line);
             const alternatives = stanzaText.concat(safeLyrics(song, clean(next)).map((line) => line.text));
-            choices('songNext', text, next, alternatives.filter((line) => clean(line) !== lyricKey), ref);
+            choices('songNext', prompt, next, alternatives.filter((line) => clean(line) !== lyricKey), ref,
+              { ...base, text: next, meaning: nextMeaning });
           }
           const ownTitle = `${song.n}. ${song.ref}`;
           choices('songTitle', text, ownTitle, songs.filter((other) => other !== song && !songLines.get(other).has(lyricKey))

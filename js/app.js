@@ -17,12 +17,13 @@
       from: 'From song', to: 'To song', practiceSub: 'Choose a song range and practise lyrics, stanza order, and meanings.',
       groupSub: 'Share one song quiz with your group. Players can answer in either booklet edition and share a leaderboard.',
       watch: 'Watch & sing along', playlist: 'Open playlist',
+      missingLine: 'Missing line',
       range: (n) => `${n} ${n === 1 ? 'song' : 'songs'} available in this range`,
       noQuestions: 'Choose another game or a wider song range.',
       games: [
         ['Missing Word', 'Choose the missing word in the lyric.'],
         ['Finish the Line', 'Choose the ending of the lyric.'],
-        ['What Comes Next?', 'Choose the next line in this stanza.'],
+        ['What Comes Next?', 'Choose the line that fills the blank in this stanza.'],
         ['Which Song?', 'Choose the song this line belongs to.'],
         ['Find the Lyric', 'Choose a line from this song.'],
         ['Match the Meaning', 'Choose the meaning of the lyric.'],
@@ -37,12 +38,13 @@
       practiceSub: 'பாடல்களைத் தேர்ந்தெடுத்து வரிகள், சரண வரிசை, பொருள் ஆகியவற்றைப் பயிற்சி செய்யுங்கள்.',
       groupSub: 'பாடல் வினாடி வினாவைக் குழுவுடன் பகிருங்கள். இரு மொழிப் பதிப்புகளுக்கும் ஒரே தரவரிசைப் பட்டியல்.',
       study: 'பாடல்களைப் படிக்க', watch: 'பார்த்துப் பாடுங்கள்', playlist: 'பாடல் பட்டியல்',
+      missingLine: 'விடுபட்ட வரி',
       range: (n) => `இந்த வரம்பில் ${n} பாடல்கள் உள்ளன`,
       noQuestions: 'வேறு ஒரு விளையாட்டையோ கூடுதல் பாடல்களையோ தேர்ந்தெடுங்கள்.',
       games: [
         ['விடுபட்ட சொல்', 'பாடல் வரியில் விடுபட்ட சொல்லைத் தேர்ந்தெடுங்கள்.'],
         ['வரியை நிறைவு செய்', 'பாடல் வரியின் முடிவைத் தேர்ந்தெடுங்கள்.'],
-        ['அடுத்த வரி எது?', 'இந்தச் சரணத்தில் அடுத்த வரியைத் தேர்ந்தெடுங்கள்.'],
+        ['அடுத்த வரி எது?', 'இந்தச் சரணத்தில் விடுபட்ட வரியைத் தேர்ந்தெடுங்கள்.'],
         ['எந்தப் பாடல்?', 'இந்த வரி இடம்பெறும் பாடலைத் தேர்ந்தெடுங்கள்.'],
         ['பாடல் வரியைக் கண்டுபிடி', 'இந்தப் பாடலில் இடம்பெறும் வரியைத் தேர்ந்தெடுங்கள்.'],
         ['பொருளைப் பொருத்து', 'இந்தப் பாடல் வரியின் பொருளைத் தேர்ந்தெடுங்கள்.'],
@@ -1522,8 +1524,15 @@
     if (!isSong(q)) return BODY[q.type](q);
     if (q.type === 'songOrder') return `<h2 class="ref">${esc(q.v.ref)}</h2>${BODY.order(q)}`;
     if (q.type === 'songFlash') return BODY.flash(q) + (q.revealed ? `<div class="button-row">${watchSong(q.v)}</div>` : '');
+    const prompt = q.type === 'songNext'
+      ? `<div class="verse">${q.prompt.map((line) => {
+          if (line !== null) return `<div>${esc(line)}</div>`;
+          if (q.done) return `<div class="blank song-line-blank ok">${esc(q.options[q.answer])}</div>`;
+          return `<div class="blank song-line-blank" role="img" aria-label="${esc(songStrings().missingLine)}">&nbsp;</div>`;
+        }).join('')}</div>`
+      : `<p class="verse">${esc(q.prompt)}</p>`;
     return `${q.detail ? `<h2 class="ref">${esc(q.detail)}</h2>` : ''}
-      <p class="verse">${esc(q.prompt)}</p>${optionsHtml(q, q.type === 'songFill')}`;
+      ${prompt}${optionsHtml(q, q.type === 'songFill')}`;
   }
 
   function gameHtml() {

@@ -261,6 +261,7 @@ html[data-verses="ta"] .verse, html[data-verses="te"] .verse { font-size: 18px; 
   border-radius: 8px 8px 0 0; background: var(--amber-tint); color: var(--amber-text); font-weight: 600;
 }
 .blank.ok { background: var(--green-tint); color: var(--green-text); border-color: var(--green-text); }
+.blank.song-line-blank { display: block; text-align: start; }
 
 .options { display: grid; gap: 12px; }
 .options.short { grid-template-columns: repeat(2, minmax(0, 1fr)); }
