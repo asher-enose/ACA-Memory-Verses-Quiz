@@ -5,7 +5,7 @@ in English, Tamil and Telugu. It is a plain static site: no build step, no serve
 
 ## Using it
 
-The app opens on **Memorize**. Select **Practice** to start a quiz.
+The app opens on **Learn**. Select **Practice** to start a quiz.
 
 1. Pick the language (English / தமிழ் / తెలుగు) from the row above the main tabs.
    With Tamil or Telugu chosen, **Menus in English** keeps the menus, buttons
@@ -35,20 +35,21 @@ In English or Tamil, choose **Traditional songs** under **Quiz content** in
 games provide a question for every song. **Sing From Memory** is self-marked
 and available in Practice. Group participants can choose either booklet edition.
 
-The **Traditional songs** tab shows stanzas and line-by-line meanings. The English
-edition displays Romanized Tamil and English meanings. The Tamil edition displays
-Tamil lyrics and Tamil explanations. Each song has a direct recording link.
+Choose **Traditional songs** under **Learn** to see stanzas and line-by-line
+meanings. The English edition displays Romanized Tamil and English meanings. The
+Tamil edition displays Tamil lyrics and Tamil explanations. Each song has a
+direct recording link.
 
 To enable shared song quizzes, deploy the updated `apps-script/Code.gs` to the
 group quiz Apps Script web app. The existing Sheets columns also store song events.
 
-## Memorize assistant
+## Learn memory verses
 
 Use **Needs focus** to mark verses from the verse list, during listening, or in quiz review.
-In Practice and Memorize, **Only verses marked Needs focus** uses the marked verses within
+In Practice and Learn, **Only verses marked Needs focus** uses the marked verses within
 the selected range. Marks are saved on the device for each language.
 
-**Memorize** in the menu bar opens a listening screen:
+Choose **Learn** in the menu bar to open the listening screen.
 
 1. Choose the verse range and how many times each verse or passage is repeated (1–10).
 2. Optionally change the reading speed, and choose when the reference is read:
@@ -197,5 +198,5 @@ the PDFs (which contain no usable selectable text), so correct any typo you spot
 - `js/config.js` — the Apps Script URL for group quizzes
 - `apps-script/Code.gs` — Google Sheet backend for events and the leaderboard
 - `js/audio.js` — list of verses that have an audio file (written by the script below)
-- `tools/make_audio.py` — makes the audio files for the Memorize screen
+- `tools/make_audio.py` — makes the audio files for the Learn screen
 - `assets/` — logo and fonts (Poppins, Oooh Baby, Noto Sans Tamil, Noto Sans Telugu; SIL Open Font License)

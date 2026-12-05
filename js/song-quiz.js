@@ -10,6 +10,7 @@
   const banks = {};
   const clean = (text) => text.replace(/[^\p{L}\p{M}\p{N}\s]/gu, '').trim().toLowerCase();
   const words = (line) => line.trim().split(/\s+/);
+  const optionText = (option) => typeof option === 'string' ? option : option.text;
 
   function shuffle(items, random) {
     const copy = items.slice();
@@ -32,7 +33,9 @@
 
   function makeBank(songs) {
     const lyrics = songs.flatMap((song) => song.stanzas.flatMap((stanza) =>
-      stanza.map(([text, meaning]) => ({ song, text, meaning, lyricKey: clean(text), meaningKey: clean(meaning) }))));
+      stanza.map(([text, meaning], targetLine) => ({
+        song, text, meaning, stanza, targetLine, lyricKey: clean(text), meaningKey: clean(meaning),
+      }))));
     const vocabulary = [...new Set(lyrics.flatMap(({ text }) => words(text).map(clean)))];
     const meanings = lyrics.filter(({ meaningKey, lyricKey }) => meaningKey && meaningKey !== lyricKey);
     const bank = new Map();
@@ -42,28 +45,31 @@
       !songLines.get(song).has(line.lyricKey) && !songLines.get(line.song).has(lyricKey));
 
     for (const song of songs) {
+      const ownTitle = `${song.n}. ${song.ref}`;
       song.stanzas.forEach((stanza, si) => {
         if (!stanza.length) return;
         const stanzaText = stanza.map(([text]) => text);
         const part = si ? `${song.stanzaLabel} ${si}` : song.refrainLabel;
-        const ref = `${song.n}. ${song.ref} · ${part}`;
-        const base = { n: song.n, ref, text: stanzaText.join('\n'), video: song.video };
+        const ref = `${ownTitle} · ${part}`;
+        const opening = stanzaText[0];
+        const stanzaCue = `${ownTitle} · ${opening}`;
+        const base = { n: song.n, ref, text: stanzaText.join('\n'), lines: stanzaText, video: song.video };
         const add = (type, li, v, props) => bank.set(`${song.n}:${type}:${si}:${li}`, { type, v, ...props });
-        add('songFlash', 0, base, {});
+        add('songFlash', 0, { ...base, ref: stanzaCue }, { detail: ownTitle, prompt: opening });
         if (stanzaText.length >= 2 && new Set(stanzaText).size === stanzaText.length) {
-          add('songOrder', 0, base, { order: stanzaText.slice(0, 5) });
+          add('songOrder', 0, base, { order: stanzaText });
         }
         stanza.forEach(([text, meaning], li) => {
           const lyricKey = clean(text);
           const meaningKey = clean(meaning);
-          const v = { ...base, text, meaning };
+          const v = { ...base, text, meaning, targetLine: li };
           const choices = (type, prompt, correct, wrong, detail = '', target = v) => {
-            const used = new Set([clean(correct), '']);
+            const used = new Set([clean(optionText(correct)), '']);
             const distinct = [];
             const offset = (song.n * 31 + si * 13 + li * 7) % wrong.length;
             for (let i = 0; i < wrong.length && distinct.length < 24; i++) {
               const item = wrong[(offset + i) % wrong.length];
-              const key = clean(item);
+              const key = clean(optionText(item));
               if (used.has(key)) continue;
               used.add(key);
               distinct.push(item);
@@ -76,8 +82,14 @@
             const wi = parts.findIndex((word, i) => i > 0 && clean(word).length >= 4);
             if (wi > 0) {
               const answer = parts[wi];
-              choices('songFill', parts.map((word, i) => i === wi ? '____' : word).join(' '),
-                answer, vocabulary.filter((word) => Math.abs(word.length - clean(answer).length) <= 2), ref);
+              const prompt = {
+                lines: stanzaText,
+                targetLine: li,
+                before: parts.slice(0, wi).join(' '),
+                after: parts.slice(wi + 1).join(' '),
+              };
+              choices('songFill', prompt, answer,
+                vocabulary.filter((word) => Math.abs(word.length - clean(answer).length) <= 2), ownTitle);
             }
             const split = Math.ceil(parts.length / 2);
             const start = parts.slice(0, split).join(' ');
@@ -85,23 +97,26 @@
               const endings = stanzaText.filter((line) => line !== text)
                 .concat(otherSongs.map((line) => line.text))
                 .map((line) => words(line).slice(-(parts.length - split)).join(' '));
-              choices('songFinish', `${start} …`, parts.slice(split).join(' '), endings, ref);
+              const prompt = { lines: stanzaText, targetLine: li, before: start, after: '' };
+              choices('songFinish', prompt, parts.slice(split).join(' '), endings, ownTitle);
             }
           }
           if (li + 1 < stanza.length && stanzaText.filter((line) => clean(line) === lyricKey).length === 1) {
             const [next, nextMeaning] = stanza[li + 1];
             const prompt = stanzaText.map((line, i) => i === li + 1 ? null : line);
             const alternatives = stanzaText.concat(safeLyrics(song, clean(next)).map((line) => line.text));
-            choices('songNext', prompt, next, alternatives.filter((line) => clean(line) !== lyricKey), ref,
-              { ...base, text: next, meaning: nextMeaning });
+            choices('songNext', prompt, next, alternatives.filter((line) => clean(line) !== lyricKey), ownTitle,
+              { ...base, ref: stanzaCue, text: next, meaning: nextMeaning, targetLine: li + 1 });
           }
-          const ownTitle = `${song.n}. ${song.ref}`;
-          choices('songTitle', text, ownTitle, songs.filter((other) => other !== song && !songLines.get(other).has(lyricKey))
-            .map((other) => `${other.n}. ${other.ref}`));
-          choices('songLyric', ownTitle, text, otherSongs.map((line) => line.text));
+          choices('songTitle', base.text, ownTitle, songs.filter((other) => other !== song && !songLines.get(other).has(lyricKey))
+            .map((other) => `${other.n}. ${other.ref}`), '', base);
+          const lineInStanza = { text, stanza, targetLine: li };
+          choices('songLyric', ownTitle, lineInStanza, otherSongs);
           if (meaningKey && meaningKey !== lyricKey) {
-            choices('songMeaning', text, meaning, meanings.filter((line) => line.lyricKey !== lyricKey).map((line) => line.meaning), ref);
-            choices('songFromMeaning', meaning, text, meanings.filter((line) => line.meaningKey !== meaningKey).map((line) => line.text), ref);
+            choices('songMeaning', { lines: stanzaText, targetLine: li }, meaning,
+              meanings.filter((line) => line.lyricKey !== lyricKey).map((line) => line.meaning), ownTitle);
+            choices('songFromMeaning', meaning, lineInStanza,
+              meanings.filter((line) => line.meaningKey !== meaningKey), ref);
           }
         });
       });
@@ -150,8 +165,15 @@
         return { ...q, chips, answer: order, placed: [] };
       }
       if (!wrong) return q;
-      const options = shuffle([correct, ...shuffle(wrong, localRandom).slice(0, 3)], localRandom);
-      return { ...q, options, answer: options.indexOf(correct) };
+      const selectedOptions = shuffle([correct, ...shuffle(wrong, localRandom).slice(0, 3)], localRandom);
+      const result = { ...q, options: selectedOptions.map(optionText), answer: selectedOptions.indexOf(correct) };
+      if (typeof correct !== 'string') {
+        result.optionStanzas = selectedOptions.map(({ stanza, targetLine }) => ({
+          lines: stanza.map(([text]) => text),
+          targetLine,
+        }));
+      }
+      return result;
     });
   }
 

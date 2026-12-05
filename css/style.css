@@ -159,6 +159,13 @@ html[data-view="game"] .score-pill b { font-size: 18px; }
 .button.primary:hover { background: var(--bronze); border-color: var(--bronze); }
 .button.ghost { border: 1px solid var(--border); padding: 11px 29px; color: var(--secondary); }
 .button.ghost:hover { border-color: var(--primary); color: var(--bronze); background: #fff; }
+.youtube-icon {
+  display: inline-grid; place-items: center; flex: none;
+  width: 22px; height: 16px; border-radius: 4px; background: #f00;
+}
+.youtube-icon::before {
+  content: ""; border-block: 4px solid transparent; border-left: 7px solid #fff; transform: translateX(1px);
+}
 .button.danger { border-color: var(--live-red); color: var(--red-text); }
 .button.danger:hover { background: var(--red-tint); }
 .button:disabled { opacity: 0.45; cursor: not-allowed; }
@@ -175,7 +182,7 @@ select, input:is([type="text"], [type="number"]) {
   background: #fff; color: var(--secondary); font: 400 16px/1.4 var(--font);
 }
 select:focus, input:is([type="text"], [type="number"]):focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(199, 126, 34, 0.2); }
-input[type="checkbox"] { width: 20px; height: 20px; margin: 0; accent-color: var(--bronze); flex: none; }
+input:is([type="checkbox"], [type="radio"]) { width: 20px; height: 20px; margin: 0; accent-color: var(--bronze); flex: none; }
 .field { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; border: 0; padding: 0; margin: 0; min-width: 0; }
 .field > span, .field > legend { font-weight: 500; font-size: 15px; color: var(--secondary); padding: 0; }
 .field > legend { margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; width: 100%; gap: 12px; }
@@ -262,6 +269,10 @@ html[data-verses="ta"] .verse, html[data-verses="te"] .verse { font-size: 18px; 
 }
 .blank.ok { background: var(--green-tint); color: var(--green-text); border-color: var(--green-text); }
 .blank.song-line-blank { display: block; text-align: start; }
+.song-line-highlight {
+  display: block; padding: 2px 12px; border-inline-start: 3px solid var(--primary);
+  border-radius: 8px; background: var(--amber-tint); color: var(--amber-text); font-weight: 600;
+}
 
 .options { display: grid; gap: 12px; }
 .options.short { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -270,6 +281,9 @@ html[data-verses="ta"] .verse, html[data-verses="te"] .verse { font-size: 18px; 
   border: 1px solid var(--border); border-radius: 24px; background: #fff; color: var(--secondary);
   font: 400 16px/1.55 var(--font); overflow-wrap: anywhere; transition: border-color 0.15s, background-color 0.15s;
 }
+.option.song-option { align-items: flex-start; }
+.song-stanza { display: grid; min-width: 0; gap: 2px; overflow-wrap: anywhere; }
+.song-option-stanza { flex: 1; }
 html[data-verses="ta"] .option, html[data-verses="te"] .option { line-height: 1.8; }
 .options.short .option { font-weight: 500; }
 .option:hover:not(:disabled) { border-color: var(--primary); background: var(--amber-tint); }
@@ -299,6 +313,8 @@ html[data-verses="ta"] .chip, html[data-verses="te"] .chip { line-height: 1.7; }
 .chip:hover:not(:disabled) { border-color: var(--primary); background: var(--amber-tint); }
 .tray .chip { background: var(--amber-tint); border-color: var(--primary); }
 .chip:disabled { cursor: default; }
+.song-order .tray, .song-order .bank { display: grid; grid-template-columns: minmax(0, 1fr); }
+.song-order .chip { text-align: start; overflow-wrap: anywhere; }
 
 /* ---- Group events -------------------------------------------------------- */
 a { color: var(--bronze); text-decoration-thickness: 1px; text-underline-offset: 3px; }

@@ -11,66 +11,100 @@
   const Engine = window.Engine;
   const Api = window.Api;
   const Songs = window.SongQuiz;
+  const SONG_MODES = {
+    completeStanza: ['songFill', 'songFinish', 'songNext'],
+    identifySong: ['songTitle'],
+    understandLyrics: ['songMeaning', 'songFromMeaning'],
+    songOrder: ['songOrder'],
+    songFlash: ['songFlash'],
+  };
+  const SONG_MODE_IDS = Object.keys(SONG_MODES);
+  const GROUP_SONG_MODES = SONG_MODE_IDS.filter((mode) => mode !== 'songFlash');
   const SONG_STR = {
     en: {
-      subject: 'Quiz content', verses: 'Memory verses', songs: 'Traditional songs', study: 'Study songs',
+      subject: 'Quiz content', verses: 'Memory verses', songs: 'Traditional songs',
+      memoSubject: 'Study content', memoSongsSub: 'Choose a song to study its lyrics and meanings or sing along.',
       from: 'From song', to: 'To song', practiceSub: 'Choose a song range and practise lyrics, stanza order, and meanings.',
       groupSub: 'Share one song quiz with your group. Players can answer in either booklet edition and share a leaderboard.',
       watch: 'Watch & sing along', playlist: 'Open playlist',
-      missingLine: 'Missing line',
+      missingLine: 'Missing line', missingEnding: 'Missing line ending', lineToInterpret: 'Line to interpret',
+      highlightedLine: 'Highlighted line',
       range: (n) => `${n} ${n === 1 ? 'song' : 'songs'} available in this range`,
       noQuestions: 'Choose another game or a wider song range.',
+      modes: {
+        completeStanza: ['Complete the Stanza', 'Fill in a missing word, line ending, or whole line.'],
+        identifySong: ['Identify the Song', 'Choose the song a stanza belongs to.'],
+        understandLyrics: ['Understand the Lyrics', 'Match lyrics to their meanings and meanings to their lyrics.'],
+      },
       games: [
-        ['Missing Word', 'Choose the missing word in the lyric.'],
+        ['Missing Word', 'Choose the word that fills the blank in this stanza.'],
         ['Finish the Line', 'Choose the ending of the lyric.'],
         ['What Comes Next?', 'Choose the line that fills the blank in this stanza.'],
-        ['Which Song?', 'Choose the song this line belongs to.'],
-        ['Find the Lyric', 'Choose a line from this song.'],
-        ['Match the Meaning', 'Choose the meaning of the lyric.'],
-        ['Find the Line from Its Meaning', 'Choose the lyric that matches the meaning.'],
-        ['Put the Lines in Order', 'Tap the lines in stanza order.'],
+        ['Which Song?', 'Choose the song this stanza belongs to.'],
+        ['Find the Lyric', 'Choose the highlighted line that belongs to this song.'],
+        ['Match the Meaning', 'Choose the meaning of the highlighted line.'],
+        ['Find the Line from Its Meaning', 'Choose the highlighted line that matches the meaning.'],
+        ['Put the Lines in Order', 'Put every line of the stanza in order.'],
         ['Sing From Memory', 'Sing this stanza, then reveal the lyrics and mark yourself.'],
       ],
     },
     ta: {
       subject: 'வினாடி வினா உள்ளடக்கம்', verses: 'மனப்பாட வசனங்கள்', songs: 'பாரம்பரிய பாடல்கள்',
+      memoSubject: 'பயிலும் உள்ளடக்கம்', memoSongsSub: 'பாடல் வரிகளையும் பொருளையும் படிக்க அல்லது சேர்ந்து பாட ஒரு பாடலைத் தேர்ந்தெடுங்கள்.',
       from: 'தொடக்கப் பாடல்', to: 'இறுதிப் பாடல்',
       practiceSub: 'பாடல்களைத் தேர்ந்தெடுத்து வரிகள், சரண வரிசை, பொருள் ஆகியவற்றைப் பயிற்சி செய்யுங்கள்.',
       groupSub: 'பாடல் வினாடி வினாவைக் குழுவுடன் பகிருங்கள். இரு மொழிப் பதிப்புகளுக்கும் ஒரே தரவரிசைப் பட்டியல்.',
-      study: 'பாடல்களைப் படிக்க', watch: 'பார்த்துப் பாடுங்கள்', playlist: 'பாடல் பட்டியல்',
-      missingLine: 'விடுபட்ட வரி',
+      watch: 'பார்த்துப் பாடுங்கள்', playlist: 'பாடல் பட்டியல்',
+      missingLine: 'விடுபட்ட வரி', missingEnding: 'விடுபட்ட வரி முடிவு', lineToInterpret: 'பொருள் காண வேண்டிய வரி',
+      highlightedLine: 'தனித்துக் காட்டப்பட்ட வரி',
       range: (n) => `இந்த வரம்பில் ${n} பாடல்கள் உள்ளன`,
       noQuestions: 'வேறு ஒரு விளையாட்டையோ கூடுதல் பாடல்களையோ தேர்ந்தெடுங்கள்.',
+      modes: {
+        completeStanza: ['சரணத்தை நிறைவு செய்', 'விடுபட்ட சொல், வரியின் முடிவு அல்லது முழு வரியை நிரப்புங்கள்.'],
+        identifySong: ['பாடலை அடையாளம் காண்', 'கொடுக்கப்பட்ட சரணம் எந்தப் பாடலில் இடம்பெறுகிறது எனத் தேர்ந்தெடுங்கள்.'],
+        understandLyrics: ['பாடல் பொருளைப் புரிந்துகொள்', 'பாடல் வரிக்குப் பொருளையும், பொருளுக்குப் பாடல் வரியையும் தேர்ந்தெடுங்கள்.'],
+      },
       games: [
-        ['விடுபட்ட சொல்', 'பாடல் வரியில் விடுபட்ட சொல்லைத் தேர்ந்தெடுங்கள்.'],
+        ['விடுபட்ட சொல்', 'இந்தச் சரணத்தில் விடுபட்ட சொல்லைத் தேர்ந்தெடுங்கள்.'],
         ['வரியை நிறைவு செய்', 'பாடல் வரியின் முடிவைத் தேர்ந்தெடுங்கள்.'],
         ['அடுத்த வரி எது?', 'இந்தச் சரணத்தில் விடுபட்ட வரியைத் தேர்ந்தெடுங்கள்.'],
-        ['எந்தப் பாடல்?', 'இந்த வரி இடம்பெறும் பாடலைத் தேர்ந்தெடுங்கள்.'],
-        ['பாடல் வரியைக் கண்டுபிடி', 'இந்தப் பாடலில் இடம்பெறும் வரியைத் தேர்ந்தெடுங்கள்.'],
-        ['பொருளைப் பொருத்து', 'இந்தப் பாடல் வரியின் பொருளைத் தேர்ந்தெடுங்கள்.'],
-        ['பொருளிலிருந்து வரியைக் கண்டுபிடி', 'இந்தப் பொருளுக்குப் பொருந்தும் பாடல் வரியைத் தேர்ந்தெடுங்கள்.'],
-        ['வரிகளை வரிசைப்படுத்து', 'சரணத்தில் வரும் வரிசையில் வரிகளைத் தொடுங்கள்.'],
+        ['எந்தப் பாடல்?', 'இந்தச் சரணம் இடம்பெறும் பாடலைத் தேர்ந்தெடுங்கள்.'],
+        ['பாடல் வரியைக் கண்டுபிடி', 'தனித்துக் காட்டப்பட்ட வரிகளில் இந்தப் பாடலில் இடம்பெறும் வரியைத் தேர்ந்தெடுங்கள்.'],
+        ['பொருளைப் பொருத்து', 'தனித்துக் காட்டப்பட்ட பாடல் வரியின் பொருளைத் தேர்ந்தெடுங்கள்.'],
+        ['பொருளிலிருந்து வரியைக் கண்டுபிடி', 'தனித்துக் காட்டப்பட்ட வரிகளில் இந்தப் பொருளுக்குப் பொருந்தும் வரியைத் தேர்ந்தெடுங்கள்.'],
+        ['வரிகளை வரிசைப்படுத்து', 'சரணத்தின் அனைத்து வரிகளையும் சரியான வரிசையில் அமைக்கவும்.'],
         ['மனப்பாடமாகப் பாடு', 'இந்தச் சரணத்தைப் பாடிய பின் வரிகளைப் பார்த்து மதிப்பிடுங்கள்.'],
       ],
     },
   };
   const songPlaylist = 'https://www.youtube.com/playlist?list=PLyL-wIRPN3RWnO_A0anHHW5vrjtK07tIJ';
+  const MEMO_SONGS_HASH = '#memorize-songs';
+  const songMemoHash = (hash) => hash === MEMO_SONGS_HASH || hash === '#songs';
+  const memoShowsSongs = () => Boolean(Songs.all[settings.lang]) && songMemoHash(location.hash);
   const songEvent = () => event?.types.some((type) => Songs.eventTypes.includes(type));
   const songSetup = () => settings.subject === 'songs' && Boolean(Songs.all[settings.lang]);
   const songStrings = () => SONG_STR[uiLang()] || SONG_STR.en;
   const songGame = (type) => songStrings().games[Songs.types.indexOf(type)];
   const typeLabel = (type) => songGame(type)?.[0] || L().types[type][0];
   const questionPrompt = (type) => songGame(type)?.[1] || L().ask[type];
-  const quizTypes = (group) => songSetup() ? (group ? Songs.eventTypes : Songs.types)
+  const quizModes = (group) => songSetup() ? (group ? GROUP_SONG_MODES : SONG_MODE_IDS)
     : (group ? EVENT_TYPES : Engine.TYPES);
-  const selectedTypes = () => songSetup() ? settings.songTypes : settings.types;
+  const selectedModes = () => songSetup() ? settings.songModes : settings.types;
+  function selectedQuizTypes(group) {
+    const selected = selectedModes();
+    const modes = quizModes(group).filter((mode) => selected.includes(mode));
+    // The server and existing event links use the individual question type IDs.
+    return songSetup() ? modes.flatMap((mode) => SONG_MODES[mode]) : modes;
+  }
   const quizRange = () => songSetup() ? settings.songRange : settings;
   const isSong = (q) => Songs.types.includes(q.type);
   const flashQuestion = (q) => q.type === 'flash' || q.type === 'songFlash';
   const songText = (text) => esc(text).replace(/\n/g, '<br>');
-  const watchSong = (song) => song.video
-    ? `<a class="button ghost" href="https://www.youtube.com/watch?v=${esc(song.video)}" target="_blank" rel="noopener">${esc(songStrings().watch)}</a>`
-    : `<a class="button ghost" href="${songPlaylist}" target="_blank" rel="noopener">${esc(songStrings().playlist)}</a>`;
+  function watchSong(song) {
+    const url = song.video ? `https://www.youtube.com/watch?v=${song.video}` : songPlaylist;
+    const labels = songStrings();
+    return `<a class="button ghost" href="${esc(url)}" target="_blank" rel="noopener"><span class="youtube-icon" aria-hidden="true"></span>${esc(song.video ? labels.watch : labels.playlist)}</a>`;
+  }
   let studySong = 1;
   const MAXQ = 120;
   const TOTAL = DATA.en.length;
@@ -179,7 +213,7 @@
       notFound: 'This event link is not valid.',
       loadFail: 'The event could not be loaded. Check your connection.',
       // memorize assistant
-      memorize: 'Memorize',
+      memorize: 'Learn',
       memoTag: 'Listen & repeat',
       memoSub: 'Choose the verses and how many times each one is read aloud. Verses that follow on from each other can be read together as one passage. Say it along with the voice.',
       repeat: 'Times to repeat each verse or passage',
@@ -309,7 +343,7 @@
       loading: 'ஏற்றப்படுகிறது…',
       notFound: 'இந்த நிகழ்வு இணைப்பு செல்லுபடியாகாது.',
       loadFail: 'நிகழ்வை ஏற்ற முடியவில்லை. இணைய இணைப்பைச் சரிபார்க்கவும்.',
-      memorize: 'மனப்பாடம்',
+      memorize: 'கற்க',
       memoTag: 'கேட்டுத் திரும்பச் சொல்லுங்கள்',
       memoSub: 'வசனங்களையும், ஒவ்வொன்றும் எத்தனை முறை வாசிக்கப்பட வேண்டும் என்பதையும் தேர்ந்தெடுங்கள். தொடர்ச்சியாக வரும் வசனங்களை ஒரே பகுதியாகச் சேர்த்து வாசிக்கலாம். குரலுடன் சேர்ந்து சொல்லுங்கள்.',
       repeat: 'ஒவ்வொரு வசனமும் அல்லது பகுதியும் எத்தனை முறை',
@@ -436,7 +470,7 @@
       loading: 'లోడ్ అవుతోంది…',
       notFound: 'ఈ ఈవెంట్ లింక్ చెల్లదు.',
       loadFail: 'ఈవెంట్‌ను లోడ్ చేయలేకపోయాము. ఇంటర్నెట్ కనెక్షన్ సరిచూడండి.',
-      memorize: 'కంఠస్థం',
+      memorize: 'నేర్చుకోండి',
       memoTag: 'విని తిరిగి చెప్పండి',
       memoSub: 'వాక్యములను, ప్రతి వాక్యము ఎన్నిసార్లు చదవబడాలో ఎంచుకోండి. వరుసగా వచ్చే వాక్యములను ఒకే భాగంగా కలిపి చదవవచ్చు. స్వరంతో పాటు మీరూ చెప్పండి.',
       repeat: 'ప్రతి వాక్యము లేదా భాగము ఎన్నిసార్లు',
@@ -501,7 +535,7 @@
   const EN_VOICES = { in: { folder: 'en', tag: 'en-IN' }, us: { folder: 'en-us', tag: 'en-US' } };
   const settings = {
     subject: 'verses', songRange: { from: 1, to: Songs.all.en.length },
-    songTypes: ['songFill', 'songNext', 'songMeaning', 'songTitle'],
+    songModes: ['completeStanza', 'identifySong', 'understandLyrics'],
     lang: 'en', from: 1, to: TOTAL, count: 10, types: ['fill', 'complete', 'order'],
     menuEn: false, focusOnly: false, // menus in English and personal verse filter
     repeat: 3, rate: 'normal', refMode: 'all', group: true, mute: false, enVoice: 'us', // memorize assistant
@@ -514,7 +548,13 @@
     const songTotal = Songs.all.en.length;
     settings.songRange.from = int(saved.songRange?.from, 1, songTotal, 1);
     settings.songRange.to = int(saved.songRange?.to, settings.songRange.from, songTotal, songTotal);
-    if (Array.isArray(saved.songTypes)) settings.songTypes = Songs.types.filter((t) => saved.songTypes.includes(t));
+    if (Array.isArray(saved.songModes)) {
+      settings.songModes = SONG_MODE_IDS.filter((mode) => saved.songModes.includes(mode));
+    } else if (Array.isArray(saved.songTypes)) {
+      const previousTypes = new Set(saved.songTypes);
+      if (previousTypes.has('songLyric')) previousTypes.add('songTitle');
+      settings.songModes = SONG_MODE_IDS.filter((mode) => SONG_MODES[mode].some((type) => previousTypes.has(type)));
+    }
     settings.from = int(saved.from, 1, TOTAL, 1);
     settings.to = int(saved.to, settings.from, TOTAL, TOTAL);
     settings.count = int(saved.count, 1, MAXQ, 10);
@@ -630,25 +670,41 @@
     </div>`;
   }
 
+  function subjectFieldsHtml(name, selected, legend) {
+    if (!Songs.all[settings.lang]) return '';
+    const labels = songStrings();
+    return `<fieldset class="field">
+      <legend>${esc(legend)}</legend>
+      <div class="type-grid">${['verses', 'songs'].map((subject) => `<label class="type">
+        <input type="radio" name="${name}" value="${subject}"${selected === subject ? ' checked' : ''}>
+        <span>${esc(labels[subject])}</span>
+      </label>`).join('')}</div>
+    </fieldset>`;
+  }
+
+  function memoSubjectFieldsHtml() {
+    return subjectFieldsHtml('memoSubject', memoShowsSongs() ? 'songs' : 'verses', songStrings().memoSubject);
+  }
+
   function setupHtml() {
     const s = L();
     const group = view === 'group';
     const songs = songSetup();
     const labels = songStrings();
     const presets = songs ? [10, 25, 30, 50, 120] : COUNT_PRESETS;
-    const types = quizTypes(group).map((t) => `
-      <label class="type">
-        <input type="checkbox" name="type" value="${t}"${selectedTypes().includes(t) ? ' checked' : ''}>
-        <span><strong>${esc(typeLabel(t))}</strong><small>${esc(songGame(t)?.[1] || s.types[t][1])}</small></span>
-      </label>`).join('');
+    const selected = selectedModes();
+    const types = quizModes(group).map((mode) => {
+      const [name, description] = songs ? labels.modes[mode] || songGame(mode) : s.types[mode];
+      return `<label class="type">
+        <input type="checkbox" name="type" value="${mode}"${selected.includes(mode) ? ' checked' : ''}>
+        <span><strong>${esc(name)}</strong><small>${esc(description)}</small></span>
+      </label>`;
+    }).join('');
     return `<div class="narrow stack">
     <form class="card stack" id="${group ? 'event-form' : 'setup'}">
-      ${Songs.all[settings.lang] ? `<label class="field"><span>${esc(labels.subject)}</span>
-        <select name="subject"><option value="verses">${esc(labels.verses)}</option>
-        <option value="songs"${songs ? ' selected' : ''}>${esc(labels.songs)}</option></select></label>` : ''}
+      ${subjectFieldsHtml('subject', settings.subject, labels.subject)}
       ${rangeFieldsHtml(songs)}
-      ${songs ? `<div class="button-row"><a class="button ghost" href="#songs">${esc(labels.study)}</a></div>` :
-        group ? '' : focusFilterHtml() + focusListHtml()}
+      ${!songs && !group ? focusFilterHtml() + focusListHtml() : ''}
       <fieldset class="field">
         <legend><label for="question-count">${esc(s.count)}</label></legend>
         <div class="count-controls">
@@ -689,7 +745,7 @@
     form.querySelectorAll('[data-count]').forEach((button) => {
       button.setAttribute('aria-pressed', countValid && Number(button.dataset.count) === settings.count);
     });
-    const choices = quizTypes(group).filter((t) => selectedTypes().includes(t));
+    const choices = selectedQuizTypes(group);
     const unavailable = songs && choices.length > 0 &&
       !Songs.build(settings.lang, from, to, 1, choices, group ? 0 : undefined).length;
     $('#need-type').textContent = unavailable ? songStrings().noQuestions : group ? s.needEventType : s.needType;
@@ -702,9 +758,15 @@
   }
 
   function onSetupInput(e) {
+    const name = e.target.name;
+    if (name === 'memoSubject') {
+      if (view !== 'memo' || !e.target.checked || !Songs.all[settings.lang]) return;
+      const songs = e.target.value === 'songs';
+      if (songs !== memoShowsSongs()) location.hash = songs ? MEMO_SONGS_HASH : '#memorize';
+      return;
+    }
     const form = e.target.closest ? e.target.closest('form') : null;
     if (!form) return;
-    const name = e.target.name;
     if (form.id === 'song-study' && name === 'song') {
       studySong = Number(e.target.value);
       render();
@@ -714,10 +776,11 @@
     if (!['setup', 'event-form', 'memo-form'].includes(form.id)) return;
     const songs = form.id !== 'memo-form' && songSetup();
     if (name === 'subject') {
+      if (!e.target.checked || settings.subject === e.target.value) return;
       settings.subject = e.target.value === 'songs' ? 'songs' : 'verses';
       save();
       render();
-      $('select[name="subject"]').focus({ preventScroll: true });
+      $('input[name="subject"]:checked').focus({ preventScroll: true });
       return;
     }
     if (name === 'title') {
@@ -739,8 +802,8 @@
     } else if (name === 'type') {
       const on = [...form.querySelectorAll('input[name="type"]:checked')].map((el) => el.value);
       const flash = songs ? 'songFlash' : 'flash';
-      if (form.id === 'event-form' && selectedTypes().includes(flash)) on.push(flash);
-      if (songs) settings.songTypes = Songs.types.filter((t) => on.includes(t));
+      if (form.id === 'event-form' && selectedModes().includes(flash)) on.push(flash);
+      if (songs) settings.songModes = SONG_MODE_IDS.filter((mode) => on.includes(mode));
       else settings.types = Engine.TYPES.filter((t) => on.includes(t));
     } else if (name === 'focusOnly') {
       settings.focusOnly = e.target.checked;
@@ -1087,6 +1150,7 @@
   }
 
   function memoHtml() {
+    if (memoShowsSongs()) return songStudyHtml();
     const s = L();
     if (memo) {
       const p = memo.list[memo.i];
@@ -1109,6 +1173,7 @@
           : `<button type="button" class="button primary" data-act="memoPause">${esc(s.pause)}</button>`;
       return `<div class="narrow stack">
         <div class="card stack">
+          ${memoSubjectFieldsHtml()}
           <div class="field">
             <span class="count-label">${esc(s.memoAt(memo.i + 1, n, Math.min(doneReps + 1, memo.reps), memo.reps))}
               <small class="badge badge-voice" id="memo-voice">${settings.mute ? esc(s.voiceMuted) : memo.fromFile == null ? '' : esc(memo.fromFile ? s.voiceFile : s.voiceDevice)}</small></span>
@@ -1137,6 +1202,8 @@
     const warn = settings.mute ? '' : !synth ? s.noSpeech : noVoice && settings.lang === 'en' ? s.noVoice : '';
     return `<div class="narrow stack">
     <form class="card stack" id="memo-form">
+      ${memoSubjectFieldsHtml()}
+      ${Songs.all[settings.lang] ? `<div class="field"><p class="script">${esc(s.memoTag)}</p><p>${esc(s.memoSub)}</p></div>` : ''}
       ${rangeFieldsHtml()}
       ${focusFilterHtml()}
       ${focusListHtml()}
@@ -1157,13 +1224,13 @@
   }
   // voices arrive late in Chrome; refresh the "no voice" note once they are known
   if (synth && synth.addEventListener) {
-    synth.addEventListener('voiceschanged', () => { if (view === 'memo' && !memo) render(); });
+    synth.addEventListener('voiceschanged', () => { if (view === 'memo' && !memo && !memoShowsSongs()) render(); });
   }
 
   /* ---- Group events ----------------------------------------------------- */
   async function createEvent(title) {
     if (creating || !Api.ready()) return;
-    const types = selectedTypes().filter((t) => quizTypes(true).includes(t));
+    const types = selectedQuizTypes(true);
     const { from, to } = quizRange();
     if (!types.length) {
       notice = L().needEventType;
@@ -1241,6 +1308,7 @@
   async function route() {
     const hash = location.hash;
     const m = /^#(e|board)=([a-z0-9]+)$/i.exec(hash);
+    const focusMemoSubject = document.activeElement?.name === 'memoSubject';
     game = null;
     notice = '';
     sendState = '';
@@ -1248,8 +1316,11 @@
     if (!m) {
       routeSeq++;
       event = board = player = null;
-      view = !hash || hash === '#memorize' ? 'memo' : hash === '#group' ? 'group' : hash === '#songs' && Songs.all[settings.lang] ? 'songs' : 'setup';
-      render(true);
+      const memorize = !hash || hash === '#memorize' || songMemoHash(hash);
+      const switchingStudyContent = memorize && view === 'memo' && Boolean($('input[name="memoSubject"]'));
+      view = memorize ? 'memo' : hash === '#group' ? 'group' : 'setup';
+      render(!switchingStudyContent);
+      if (memorize && focusMemoSubject) $('input[name="memoSubject"]:checked')?.focus({ preventScroll: true });
       if (view === 'setup' || view === 'group') updateCompleted('stats');
       return;
     }
@@ -1434,7 +1505,7 @@
 
   /* ---- Game screen ------------------------------------------------------ */
   function startPractice() {
-    const types = selectedTypes();
+    const types = selectedQuizTypes(false);
     if (!types.length) return;
     const { from, to } = quizRange();
     const targets = settings.focusOnly ? focusedVerses() : null;
@@ -1466,13 +1537,25 @@
     render();
   }
 
+  function stanzaLinesHtml({ lines, targetLine }) {
+    return lines.map((line, i) => i === targetLine
+      ? `<mark class="song-line-highlight">${esc(line)}</mark>`
+      : `<span>${esc(line)}</span>`).join('');
+  }
+
   function optionsHtml(q, short) {
     const items = q.options.map((o, i) => {
-      let cls = 'option';
+      const stanza = q.optionStanzas?.[i];
+      const key = 'ABCD'[i];
+      let cls = stanza ? 'option song-option' : 'option';
       if (q.done && i === q.answer) cls += ' correct';
       else if (q.done && i === q.picked) cls += ' wrong';
-      return `<button type="button" class="${cls}" data-act="pick" data-i="${i}"${q.done ? ' disabled' : ''}>
-        <span class="key">${'ABCD'[i]}</span><span>${esc(o)}</span></button>`;
+      const content = stanza ? `<span class="song-stanza song-option-stanza">${stanzaLinesHtml(stanza)}</span>`
+        : `<span>${esc(o)}</span>`;
+      const label = stanza ? ` aria-label="${esc([key, ...stanza.lines.map((line, index) => index === stanza.targetLine
+        ? `${songStrings().highlightedLine} — ${line}` : line)].join('\n'))}"` : '';
+      return `<button type="button" class="${cls}" data-act="pick" data-i="${i}"${label}${q.done ? ' disabled' : ''}>
+        <span class="key">${key}</span>${content}</button>`;
     }).join('');
     return `<div class="options${short ? ' short' : ''}">${items}</div>`;
   }
@@ -1508,11 +1591,14 @@
     },
     flash(q) {
       const s = L();
+      const song = q.type === 'songFlash';
+      const heading = `<h2 class="ref">${esc(song ? q.detail : q.v.ref)}</h2>`;
       if (!q.revealed) {
-        return `<h2 class="ref">${esc(q.v.ref)}</h2>
+        return `${heading}
+          ${song ? `<p class="verse"><strong>${esc(q.prompt)}</strong></p>` : ''}
           <div class="button-row"><button type="button" class="button primary" data-act="reveal">${esc(s.show)}</button></div>`;
       }
-      return `<h2 class="ref">${esc(q.v.ref)}</h2><p class="verse">${songText(q.v.text)}</p>
+      return `${heading}<p class="verse">${songText(q.v.text)}</p>
         ${q.done ? '' : `<div class="button-row">
           <button type="button" class="button primary" data-act="grade" data-ok="1">${esc(s.knew)}</button>
           <button type="button" class="button danger" data-act="grade" data-ok="0">${esc(s.notYet)}</button>
@@ -1520,33 +1606,61 @@
     },
   };
 
+  function songPromptHtml(q) {
+    if (q.type === 'songNext') {
+      return `<div class="verse">${q.prompt.map((line, i) => {
+        if (i === 0) return `<div><strong>${esc(line)}</strong></div>`;
+        if (line !== null) return `<div>${esc(line)}</div>`;
+        if (q.done) return `<div class="blank song-line-blank ok">${esc(q.options[q.answer])}</div>`;
+        return `<div class="blank song-line-blank" role="img" aria-label="${esc(songStrings().missingLine)}">&nbsp;</div>`;
+      }).join('')}</div>`;
+    }
+    if (q.type === 'songMeaning' || q.type === 'songFill' || q.type === 'songFinish') {
+      const { lines, targetLine, before, after } = q.prompt;
+      return `<div class="verse">${lines.map((line, i) => {
+        if (i !== targetLine) return `<div>${esc(line)}</div>`;
+        if (q.type === 'songMeaning') {
+          return `<div role="group" aria-label="${esc(songStrings().lineToInterpret)}"><mark class="song-line-highlight">${esc(line)}</mark></div>`;
+        }
+        const label = q.type === 'songFinish' ? songStrings().missingEnding : typeLabel(q.type);
+        const blank = q.done
+          ? `<span class="blank ok">${esc(q.options[q.answer])}</span>`
+          : `<span class="blank" role="img" aria-label="${esc(label)}">&nbsp;</span>`;
+        return `<div>${esc(before)} ${blank} ${esc(after)}</div>`;
+      }).join('')}</div>`;
+    }
+    return `<p class="verse">${songText(q.prompt)}</p>`;
+  }
+
   function questionBody(q) {
     if (!isSong(q)) return BODY[q.type](q);
-    if (q.type === 'songOrder') return `<h2 class="ref">${esc(q.v.ref)}</h2>${BODY.order(q)}`;
-    if (q.type === 'songFlash') return BODY.flash(q) + (q.revealed ? `<div class="button-row">${watchSong(q.v)}</div>` : '');
-    const prompt = q.type === 'songNext'
-      ? `<div class="verse">${q.prompt.map((line) => {
-          if (line !== null) return `<div>${esc(line)}</div>`;
-          if (q.done) return `<div class="blank song-line-blank ok">${esc(q.options[q.answer])}</div>`;
-          return `<div class="blank song-line-blank" role="img" aria-label="${esc(songStrings().missingLine)}">&nbsp;</div>`;
-        }).join('')}</div>`
-      : `<p class="verse">${esc(q.prompt)}</p>`;
+    if (q.type === 'songOrder') return `<h2 class="ref">${esc(q.v.ref)}</h2><div class="stack song-order">${BODY.order(q)}</div>`;
+    if (q.type === 'songFlash') return BODY.flash(q);
     return `${q.detail ? `<h2 class="ref">${esc(q.detail)}</h2>` : ''}
-      ${prompt}${optionsHtml(q, q.type === 'songFill')}`;
+      ${songPromptHtml(q)}${optionsHtml(q, q.type === 'songFill')}`;
+  }
+
+  function answeredStanzaHtml(q) {
+    return `<div class="song-stanza">${stanzaLinesHtml(q.v)}</div>`;
   }
 
   function gameHtml() {
     const s = L();
     const q = game.qs[game.i];
+    const song = isSong(q);
     const last = game.i === game.qs.length - 1;
     const feedback = !q.done ? '' : `
       <div class="flash ${q.correct ? 'flash-ok' : 'flash-error'}" role="status">
         <h2>${esc(q.correct ? s.correct : s.wrong)}</h2>
-        ${flashQuestion(q) ? '' : `<p><strong>${esc(q.v.ref)}</strong> — ${songText(q.v.text)}</p>`}
-        ${isSong(q) && q.v.meaning ? `<p>${esc(q.v.meaning)}</p>` : ''}
-        ${event || isSong(q) ? '' : focusButton(q.v)}
+        ${flashQuestion(q) ? '' : `<p><strong>${esc(q.v.ref)}</strong>${song ? '' : ` — ${songText(q.v.text)}`}</p>`}
+        ${q.type === 'songOrder' && !q.correct ? answeredStanzaHtml(q) : ''}
+        ${song && q.v.meaning ? `<p>${esc(q.v.meaning)}</p>` : ''}
+        ${event || song ? '' : focusButton(q.v)}
       </div>
-      <div class="button-row end next-bar"><button type="button" class="button primary" id="next" data-act="next">${esc(last ? s.finish : s.next)}</button></div>`;
+      <div class="button-row end next-bar">
+        ${song ? watchSong(q.v) : ''}
+        <button type="button" class="button primary" id="next" data-act="next">${esc(last ? s.finish : s.next)}</button>
+      </div>`;
     return `<div class="narrow stack">
       <div class="card stack"><p class="eyebrow">${esc(questionPrompt(q.type))}</p>${questionBody(q)}</div>
       ${feedback}
@@ -1563,7 +1677,7 @@
           <strong>${esc(q.v.ref)}</strong>
           <small>${esc(typeLabel(q.type))}</small>
         </div>
-        <p>${songText(q.v.text)}</p>
+        ${isSong(q) ? answeredStanzaHtml(q) : `<p>${songText(q.v.text)}</p>`}
         ${isSong(q) && q.v.meaning ? `<p>${esc(q.v.meaning)}</p>` : ''}
         ${isSong(q) ? watchSong(q.v) : focusButton(q.v)}
       </li>`).join('');
@@ -1633,8 +1747,8 @@
       `<p class="hero-sub">${esc(songSetup() ? songStrings().groupSub : s.groupSub)}</p>`, completedPill);
     if (view === 'join') return title(s.group, event.title);
     if (view === 'board') return title(s.board, event.title, `<p class="hero-sub">${esc(eventSummary())}</p>`);
-    if (view === 'songs') return title(s.church, songStrings().songs);
     if (view === 'memo') {
+      if (Songs.all[settings.lang]) return title(s.church, s.memorize);
       return title(s.church, s.memorize, `<p class="script">${esc(s.memoTag)}</p><p class="hero-sub">${esc(s.memoSub)}</p>`);
     }
     if (view === 'loading') return title(s.church, s.loading);
@@ -1663,12 +1777,12 @@
     const group = view === 'created'
       ? `<li><button type="button" data-act="showGroup" aria-current="page">${esc(s.group)}</button></li>`
       : link('#group', s.group, view === 'group');
-    const study = Songs.all[settings.lang] ? link('#songs', songStrings().songs, view === 'songs') : '';
-    return home + link('#memorize', s.memorize, view === 'memo') + study + group;
+    const memoLink = view === 'memo' && memoShowsSongs() ? MEMO_SONGS_HASH : '#memorize';
+    return home + link(memoLink, s.memorize, view === 'memo') + group;
   }
 
   function languageHtml() {
-    if (event || !['setup', 'group', 'memo', 'songs', 'results'].includes(view)) return '';
+    if (event || !['setup', 'group', 'memo', 'results'].includes(view)) return '';
     return `<div class="language-bar">
       <span id="language-label">${esc(L().language)}</span>
       <div class="language-options" role="group" aria-labelledby="language-label">
@@ -1685,6 +1799,8 @@
     const song = songs[studySong - 1];
     return `<div class="narrow stack">
       <form id="song-study" class="card stack">
+        ${memoSubjectFieldsHtml()}
+        <p>${esc(songStrings().memoSongsSub)}</p>
         <label class="field"><span>${esc(songStrings().songs)}</span>
           <select name="song">${verseOptions(songs, studySong)}</select>
         </label>
@@ -1707,7 +1823,6 @@
     setup: setupHtml,
     group: setupHtml,
     memo: memoHtml,
-    songs: songStudyHtml,
     created: createdHtml,
     join: joinHtml,
     game: gameHtml,
@@ -1724,13 +1839,13 @@
     document.documentElement.dataset.verses = lang(); // verse text keeps its own spacing under English menus
     document.documentElement.dataset.view = view;
     const s = L();
-    document.title = `${event ? event.title : view === 'memo' ? s.memorize : view === 'songs' ? songStrings().songs : view === 'group' ? s.group : s.title} · ${s.church}`;
+    document.title = `${event ? event.title : view === 'memo' ? s.memorize : view === 'group' ? s.group : s.title} · ${s.church}`;
     $('#language-tools').innerHTML = languageHtml();
     $('#nav').innerHTML = navHtml();
     $('#hero').innerHTML = heroHtml();
     $('#main').innerHTML = MAIN[view]();
     if (view === 'setup' || view === 'group') syncSetup();
-    if (view === 'memo' && !memo) syncMemo();
+    if (view === 'memo' && !memo && !memoShowsSongs()) syncMemo();
     if (toTop && booted) document.querySelector('.site-header').scrollIntoView();
     const next = $('#next');
     if (next) next.focus({ preventScroll: true }); // Enter moves on, but the page must not jump when an answer is picked
@@ -1748,7 +1863,7 @@
       document.querySelectorAll(`[data-act="markFocus"][data-verse="${n}"]`).forEach((button) => {
         button.setAttribute('aria-pressed', mark);
       });
-      if (view === 'memo' && !memo) syncMemo();
+      if (view === 'memo' && !memo && !memoShowsSongs()) syncMemo();
     },
     lang(el) {
       if (settings.lang !== el.dataset.lang) {
@@ -1756,10 +1871,6 @@
         save();
         memoClose(); // the verses being read are in the other language
         if (view === 'results') view = 'setup';
-        if (view === 'songs' && !Songs.all[settings.lang]) {
-          location.hash = 'practice';
-          return;
-        }
         render();
       }
       $('#language-tools [aria-pressed="true"]').focus({ preventScroll: true });
