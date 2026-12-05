@@ -343,7 +343,7 @@
       loading: 'ஏற்றப்படுகிறது…',
       notFound: 'இந்த நிகழ்வு இணைப்பு செல்லுபடியாகாது.',
       loadFail: 'நிகழ்வை ஏற்ற முடியவில்லை. இணைய இணைப்பைச் சரிபார்க்கவும்.',
-      memorize: 'கற்க',
+      memorize: 'படி',
       memoTag: 'கேட்டுத் திரும்பச் சொல்லுங்கள்',
       memoSub: 'வசனங்களையும், ஒவ்வொன்றும் எத்தனை முறை வாசிக்கப்பட வேண்டும் என்பதையும் தேர்ந்தெடுங்கள். தொடர்ச்சியாக வரும் வசனங்களை ஒரே பகுதியாகச் சேர்த்து வாசிக்கலாம். குரலுடன் சேர்ந்து சொல்லுங்கள்.',
       repeat: 'ஒவ்வொரு வசனமும் அல்லது பகுதியும் எத்தனை முறை',
@@ -1804,9 +1804,7 @@
         <label class="field"><span>${esc(songStrings().songs)}</span>
           <select name="song">${verseOptions(songs, studySong)}</select>
         </label>
-        <div class="button-row">${watchSong(song)}
-          <button type="button" class="button primary" data-act="practiceSong">${esc(L().home)}</button>
-        </div>
+        <div class="button-row">${watchSong(song)}</div>
       </form>
       <div class="card stack">
         <h2>${song.n}. ${esc(song.ref)}</h2>
@@ -1879,12 +1877,6 @@
       const inputs = el.form.querySelectorAll('input[name="type"]');
       inputs.forEach((input) => { input.checked = true; });
       onSetupInput({ target: inputs[0] });
-    },
-    practiceSong() {
-      settings.subject = 'songs';
-      settings.songRange = { from: studySong, to: studySong };
-      save();
-      location.hash = 'practice';
     },
     countPreset(el) {
       el.form.elements.count.value = el.dataset.count;
