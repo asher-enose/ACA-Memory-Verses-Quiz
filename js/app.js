@@ -10,6 +10,66 @@
   const DATA = window.VERSE_DATA;
   const Engine = window.Engine;
   const Api = window.Api;
+  const Songs = window.SongQuiz;
+  const SONG_STR = {
+    en: {
+      subject: 'Quiz content', verses: 'Memory verses', songs: 'Traditional songs', study: 'Study songs',
+      from: 'From song', to: 'To song', practiceSub: 'Choose a song range and practise lyrics, stanza order, and meanings.',
+      groupSub: 'Share one song quiz with your group. Players can answer in either booklet edition and share a leaderboard.',
+      watch: 'Watch & sing along', playlist: 'Open playlist',
+      range: (n) => `${n} ${n === 1 ? 'song' : 'songs'} available in this range`,
+      noQuestions: 'Choose another game or a wider song range.',
+      games: [
+        ['Missing Word', 'Choose the missing word in the lyric.'],
+        ['Finish the Line', 'Choose the ending of the lyric.'],
+        ['What Comes Next?', 'Choose the next line in this stanza.'],
+        ['Which Song?', 'Choose the song this line belongs to.'],
+        ['Find the Lyric', 'Choose a line from this song.'],
+        ['Match the Meaning', 'Choose the meaning of the lyric.'],
+        ['Find the Line from Its Meaning', 'Choose the lyric that matches the meaning.'],
+        ['Put the Lines in Order', 'Tap the lines in stanza order.'],
+        ['Sing From Memory', 'Sing this stanza, then reveal the lyrics and mark yourself.'],
+      ],
+    },
+    ta: {
+      subject: 'வினாடி வினா உள்ளடக்கம்', verses: 'மனப்பாட வசனங்கள்', songs: 'பாரம்பரிய பாடல்கள்',
+      from: 'தொடக்கப் பாடல்', to: 'இறுதிப் பாடல்',
+      practiceSub: 'பாடல்களைத் தேர்ந்தெடுத்து வரிகள், சரண வரிசை, பொருள் ஆகியவற்றைப் பயிற்சி செய்யுங்கள்.',
+      groupSub: 'பாடல் வினாடி வினாவைக் குழுவுடன் பகிருங்கள். இரு மொழிப் பதிப்புகளுக்கும் ஒரே தரவரிசைப் பட்டியல்.',
+      study: 'பாடல்களைப் படிக்க', watch: 'பார்த்துப் பாடுங்கள்', playlist: 'பாடல் பட்டியல்',
+      range: (n) => `இந்த வரம்பில் ${n} பாடல்கள் உள்ளன`,
+      noQuestions: 'வேறு ஒரு விளையாட்டையோ கூடுதல் பாடல்களையோ தேர்ந்தெடுங்கள்.',
+      games: [
+        ['விடுபட்ட சொல்', 'பாடல் வரியில் விடுபட்ட சொல்லைத் தேர்ந்தெடுங்கள்.'],
+        ['வரியை நிறைவு செய்', 'பாடல் வரியின் முடிவைத் தேர்ந்தெடுங்கள்.'],
+        ['அடுத்த வரி எது?', 'இந்தச் சரணத்தில் அடுத்த வரியைத் தேர்ந்தெடுங்கள்.'],
+        ['எந்தப் பாடல்?', 'இந்த வரி இடம்பெறும் பாடலைத் தேர்ந்தெடுங்கள்.'],
+        ['பாடல் வரியைக் கண்டுபிடி', 'இந்தப் பாடலில் இடம்பெறும் வரியைத் தேர்ந்தெடுங்கள்.'],
+        ['பொருளைப் பொருத்து', 'இந்தப் பாடல் வரியின் பொருளைத் தேர்ந்தெடுங்கள்.'],
+        ['பொருளிலிருந்து வரியைக் கண்டுபிடி', 'இந்தப் பொருளுக்குப் பொருந்தும் பாடல் வரியைத் தேர்ந்தெடுங்கள்.'],
+        ['வரிகளை வரிசைப்படுத்து', 'சரணத்தில் வரும் வரிசையில் வரிகளைத் தொடுங்கள்.'],
+        ['மனப்பாடமாகப் பாடு', 'இந்தச் சரணத்தைப் பாடிய பின் வரிகளைப் பார்த்து மதிப்பிடுங்கள்.'],
+      ],
+    },
+  };
+  const songPlaylist = 'https://www.youtube.com/playlist?list=PLyL-wIRPN3RWnO_A0anHHW5vrjtK07tIJ';
+  const songEvent = () => event?.types.some((type) => Songs.eventTypes.includes(type));
+  const songSetup = () => settings.subject === 'songs' && Boolean(Songs.all[settings.lang]);
+  const songStrings = () => SONG_STR[uiLang()] || SONG_STR.en;
+  const songGame = (type) => songStrings().games[Songs.types.indexOf(type)];
+  const typeLabel = (type) => songGame(type)?.[0] || L().types[type][0];
+  const questionPrompt = (type) => songGame(type)?.[1] || L().ask[type];
+  const quizTypes = (group) => songSetup() ? (group ? Songs.eventTypes : Songs.types)
+    : (group ? EVENT_TYPES : Engine.TYPES);
+  const selectedTypes = () => songSetup() ? settings.songTypes : settings.types;
+  const quizRange = () => songSetup() ? settings.songRange : settings;
+  const isSong = (q) => Songs.types.includes(q.type);
+  const flashQuestion = (q) => q.type === 'flash' || q.type === 'songFlash';
+  const songText = (text) => esc(text).replace(/\n/g, '<br>');
+  const watchSong = (song) => song.video
+    ? `<a class="button ghost" href="https://www.youtube.com/watch?v=${esc(song.video)}" target="_blank" rel="noopener">${esc(songStrings().watch)}</a>`
+    : `<a class="button ghost" href="${songPlaylist}" target="_blank" rel="noopener">${esc(songStrings().playlist)}</a>`;
+  let studySong = 1;
   const MAXQ = 120;
   const TOTAL = DATA.en.length;
   const STORE = 'memoryVerses2026';
@@ -438,6 +498,8 @@
   // English can be read by either voice; each has its own audio folder (tools/make_audio.py)
   const EN_VOICES = { in: { folder: 'en', tag: 'en-IN' }, us: { folder: 'en-us', tag: 'en-US' } };
   const settings = {
+    subject: 'verses', songRange: { from: 1, to: Songs.all.en.length },
+    songTypes: ['songFill', 'songNext', 'songMeaning', 'songTitle'],
     lang: 'en', from: 1, to: TOTAL, count: 10, types: ['fill', 'complete', 'order'],
     menuEn: false, focusOnly: false, // menus in English and personal verse filter
     repeat: 3, rate: 'normal', refMode: 'all', group: true, mute: false, enVoice: 'us', // memorize assistant
@@ -446,6 +508,11 @@
     const saved = store.get(STORE, {});
     const int = (x, lo, hi, d) => (Number.isInteger(x) && x >= lo && x <= hi ? x : d);
     if (STR[saved.lang]) settings.lang = saved.lang;
+    if (saved.subject === 'songs') settings.subject = 'songs';
+    const songTotal = Songs.all.en.length;
+    settings.songRange.from = int(saved.songRange?.from, 1, songTotal, 1);
+    settings.songRange.to = int(saved.songRange?.to, settings.songRange.from, songTotal, songTotal);
+    if (Array.isArray(saved.songTypes)) settings.songTypes = Songs.types.filter((t) => saved.songTypes.includes(t));
     settings.from = int(saved.from, 1, TOTAL, 1);
     settings.to = int(saved.to, settings.from, TOTAL, TOTAL);
     settings.count = int(saved.count, 1, MAXQ, 10);
@@ -547,13 +614,15 @@
       `<option value="${v.n}"${v.n === selected ? ' selected' : ''}>${v.n}. ${esc(v.ref)}</option>`).join('');
   }
 
-  function rangeFieldsHtml() {
+  function rangeFieldsHtml(songs = false) {
     const s = L();
-    const verses = DATA[settings.lang];
+    const verses = songs ? Songs.all[settings.lang] : DATA[settings.lang];
+    const range = songs ? settings.songRange : settings;
+    const labels = songs ? songStrings() : s;
     return `<div class="field">
       <div class="field-pair">
-        <label class="field"><span>${esc(s.from)}</span><select name="from">${verseOptions(verses, settings.from)}</select></label>
-        <label class="field"><span>${esc(s.to)}</span><select name="to">${verseOptions(verses, settings.to)}</select></label>
+        <label class="field"><span>${esc(labels.from)}</span><select name="from">${verseOptions(verses, range.from)}</select></label>
+        <label class="field"><span>${esc(labels.to)}</span><select name="to">${verseOptions(verses, range.to)}</select></label>
       </div>
       <small id="in-range"></small>
     </div>`;
@@ -562,19 +631,26 @@
   function setupHtml() {
     const s = L();
     const group = view === 'group';
-    const types = (group ? EVENT_TYPES : Engine.TYPES).map((t) => `
+    const songs = songSetup();
+    const labels = songStrings();
+    const presets = songs ? [10, 25, 30, 50, 120] : COUNT_PRESETS;
+    const types = quizTypes(group).map((t) => `
       <label class="type">
-        <input type="checkbox" name="type" value="${t}"${settings.types.includes(t) ? ' checked' : ''}>
-        <span><strong>${esc(s.types[t][0])}</strong><small>${esc(s.types[t][1])}</small></span>
+        <input type="checkbox" name="type" value="${t}"${selectedTypes().includes(t) ? ' checked' : ''}>
+        <span><strong>${esc(typeLabel(t))}</strong><small>${esc(songGame(t)?.[1] || s.types[t][1])}</small></span>
       </label>`).join('');
     return `<div class="narrow stack">
     <form class="card stack" id="${group ? 'event-form' : 'setup'}">
-      ${rangeFieldsHtml()}
-      ${group ? '' : focusFilterHtml() + focusListHtml()}
+      ${Songs.all[settings.lang] ? `<label class="field"><span>${esc(labels.subject)}</span>
+        <select name="subject"><option value="verses">${esc(labels.verses)}</option>
+        <option value="songs"${songs ? ' selected' : ''}>${esc(labels.songs)}</option></select></label>` : ''}
+      ${rangeFieldsHtml(songs)}
+      ${songs ? `<div class="button-row"><a class="button ghost" href="#songs">${esc(labels.study)}</a></div>` :
+        group ? '' : focusFilterHtml() + focusListHtml()}
       <fieldset class="field">
         <legend><label for="question-count">${esc(s.count)}</label></legend>
         <div class="count-controls">
-          <div class="count-presets">${COUNT_PRESETS.map((n) =>
+          <div class="count-presets">${presets.map((n) =>
             `<button type="button" data-act="countPreset" data-count="${n}" aria-pressed="${n === settings.count}">${n}</button>`).join('')}</div>
           <input type="number" id="question-count" name="count" min="1" max="${MAXQ}" step="1" value="${settings.count}" required>
         </div>
@@ -583,7 +659,7 @@
         <legend>${esc(s.games)} <button type="button" class="link-button" data-act="all">${esc(s.all)}</button></legend>
         <div class="type-grid">${types}</div>
         <small id="need-type" hidden>${esc(group ? s.needEventType : s.needType)}</small>
-        ${group ? `<small>${esc(s.flashNote)}</small>` : ''}
+        ${group && !songs ? `<small>${esc(s.flashNote)}</small>` : ''}
       </fieldset>
       ${group ? `
         <label class="field"><span>${esc(s.eventName)}</span>
@@ -602,45 +678,68 @@
     const group = view === 'group';
     const form = $(group ? '#event-form' : '#setup');
     const countValid = form.elements.count.validity.valid;
-    const count = group ? settings.to - settings.from + 1 : studyVerses().length;
-    $('#in-range').textContent = s.inRange(count);
-    if (!group) $('#focus-empty').hidden = count > 0;
+    const songs = songSetup();
+    const { from, to } = quizRange();
+    const items = songs ? Songs.all[settings.lang] : DATA[settings.lang];
+    const count = songs || group ? to - from + 1 : studyVerses().length;
+    $('#in-range').textContent = songs ? songStrings().range(count) : s.inRange(count);
+    if (!group && !songs) $('#focus-empty').hidden = count > 0;
     form.querySelectorAll('[data-count]').forEach((button) => {
       button.setAttribute('aria-pressed', countValid && Number(button.dataset.count) === settings.count);
     });
-    const none = !(group ? EVENT_TYPES : Engine.TYPES).some((t) => settings.types.includes(t));
-    $('#need-type').hidden = !none;
-    $('#start').disabled = none || !count || (group && (creating || !Api.ready()));
+    const choices = quizTypes(group).filter((t) => selectedTypes().includes(t));
+    const unavailable = songs && choices.length > 0 &&
+      !Songs.build(settings.lang, from, to, 1, choices, group ? 0 : undefined).length;
+    $('#need-type').textContent = unavailable ? songStrings().noQuestions : group ? s.needEventType : s.needType;
+    $('#need-type').hidden = choices.length > 0 && !unavailable;
+    $('#start').disabled = !choices.length || unavailable || !count || (group && (creating || !Api.ready()));
     if (group) {
-      const verses = DATA[settings.lang];
       $('#event-preview').textContent = countValid
-        ? s.summary(settings.count, verses[settings.from - 1].ref, verses[settings.to - 1].ref) : '';
+        ? s.summary(settings.count, items[from - 1].ref, items[to - 1].ref) : '';
     }
   }
 
   function onSetupInput(e) {
     const form = e.target.closest ? e.target.closest('form') : null;
-    if (!form || !['setup', 'event-form', 'memo-form'].includes(form.id)) return;
+    if (!form) return;
     const name = e.target.name;
+    if (form.id === 'song-study' && name === 'song') {
+      studySong = Number(e.target.value);
+      render();
+      $('#song-study select').focus({ preventScroll: true });
+      return;
+    }
+    if (!['setup', 'event-form', 'memo-form'].includes(form.id)) return;
+    const songs = form.id !== 'memo-form' && songSetup();
+    if (name === 'subject') {
+      settings.subject = e.target.value === 'songs' ? 'songs' : 'verses';
+      save();
+      render();
+      $('select[name="subject"]').focus({ preventScroll: true });
+      return;
+    }
     if (name === 'title') {
       eventTitle = e.target.value;
       return;
     }
     if (name === 'from' || name === 'to') {
-      settings[name] = Number(e.target.value);
+      const range = songs ? settings.songRange : settings;
+      range[name] = Number(e.target.value);
       // keep the range valid by dragging the other end along
-      if (settings.from > settings.to) {
+      if (range.from > range.to) {
         const other = name === 'from' ? 'to' : 'from';
-        settings[other] = settings[name];
-        form.elements[other].value = settings[other];
+        range[other] = range[name];
+        form.elements[other].value = range[other];
       }
     } else if (name === 'count') {
       if (!e.target.validity.valid) return syncSetup();
       settings.count = e.target.valueAsNumber;
     } else if (name === 'type') {
       const on = [...form.querySelectorAll('input[name="type"]:checked')].map((el) => el.value);
-      if (form.id === 'event-form' && settings.types.includes('flash')) on.push('flash');
-      settings.types = Engine.TYPES.filter((t) => on.includes(t));
+      const flash = songs ? 'songFlash' : 'flash';
+      if (form.id === 'event-form' && selectedTypes().includes(flash)) on.push(flash);
+      if (songs) settings.songTypes = Songs.types.filter((t) => on.includes(t));
+      else settings.types = Engine.TYPES.filter((t) => on.includes(t));
     } else if (name === 'focusOnly') {
       settings.focusOnly = e.target.checked;
     } else if (name === 'repeat') {
@@ -1062,7 +1161,8 @@
   /* ---- Group events ----------------------------------------------------- */
   async function createEvent(title) {
     if (creating || !Api.ready()) return;
-    const types = settings.types.filter((t) => EVENT_TYPES.includes(t));
+    const types = selectedTypes().filter((t) => quizTypes(true).includes(t));
+    const { from, to } = quizRange();
     if (!types.length) {
       notice = L().needEventType;
       return render();
@@ -1073,7 +1173,7 @@
     render();
     try {
       const res = await Api.call('createEvent', {
-        title, lang: settings.lang, from: settings.from, to: settings.to, count: settings.count, types,
+        title, lang: settings.lang, from, to, count: settings.count, types,
       });
       const mine = store.get(`${STORE}:created`, []);
       mine.unshift({ id: res.event.id, title: res.event.title });
@@ -1121,7 +1221,7 @@
   }
 
   function eventSummary() {
-    const all = DATA[lang()];
+    const all = songEvent() ? Songs.all[eventLang()] : DATA[lang()];
     return L().summary(event.count, all[event.from - 1].ref, all[event.to - 1].ref);
   }
 
@@ -1146,7 +1246,7 @@
     if (!m) {
       routeSeq++;
       event = board = player = null;
-      view = !hash || hash === '#memorize' ? 'memo' : hash === '#group' ? 'group' : 'setup';
+      view = !hash || hash === '#memorize' ? 'memo' : hash === '#group' ? 'group' : hash === '#songs' && Songs.all[settings.lang] ? 'songs' : 'setup';
       render(true);
       if (view === 'setup' || view === 'group') updateCompleted('stats');
       return;
@@ -1192,7 +1292,7 @@
       <form class="card stack" id="join-form">
         <div class="field"><p><strong>${esc(eventSummary())}</strong></p><small>${esc(s.rule)}</small></div>
         ${resume ? '' : `<div class="field"><span>${esc(s.language)}</span>
-          <div class="seg">${LANGS.map(([code, label]) =>
+          <div class="seg">${LANGS.filter(([code]) => !songEvent() || Songs.all[code]).map(([code, label]) =>
             `<button type="button" data-act="joinLang" data-lang="${code}" lang="${code}" aria-pressed="${eventLang() === code}">${label}</button>`).join('')}</div>
         </div>
         <label class="field"><span>${esc(s.yourName)}</span>
@@ -1244,7 +1344,9 @@
   function eventQuestions() {
     const code = eventLang();
     const others = PLAN_LANGS.map((c) => DATA[c]);
-    const qs = Engine.buildSession(DATA[code], event.from, event.to, event.count, event.types, code, event.seed, others);
+    const qs = songEvent()
+      ? Songs.build(code, event.from, event.to, event.count, event.types, event.seed)
+      : Engine.buildSession(DATA[code], event.from, event.to, event.count, event.types, code, event.seed, others);
     qs.forEach((q, i) => {
       if (q.type === 'order') q.placed = [];
       if (i < player.answers.length) {
@@ -1330,10 +1432,13 @@
 
   /* ---- Game screen ------------------------------------------------------ */
   function startPractice() {
-    if (!settings.types.length) return;
+    const types = selectedTypes();
+    if (!types.length) return;
+    const { from, to } = quizRange();
     const targets = settings.focusOnly ? focusedVerses() : null;
-    const qs = Engine.buildSession(DATA[settings.lang], settings.from, settings.to, settings.count, settings.types, settings.lang,
-      undefined, undefined, targets);
+    const qs = songSetup()
+      ? Songs.build(settings.lang, from, to, settings.count, types)
+      : Engine.buildSession(DATA[settings.lang], from, to, settings.count, types, settings.lang, undefined, undefined, targets);
     if (!qs.length) {
       if (view === 'results') {
         view = 'setup';
@@ -1390,7 +1495,7 @@
       const full = q.placed.length === q.chips.length;
       return `<div class="verse">
           ${q.before ? `<span class="dim">${esc(q.before)}</span>` : ''}
-          <div class="tray${cls}">${placed || `<span class="tray-hint">${esc(s.tapWords)}</span>`}</div>
+          <div class="tray${cls}">${placed || `<span class="tray-hint">${esc(isSong(q) ? questionPrompt(q.type) : s.tapWords)}</span>`}</div>
           ${q.after ? `<span class="dim">${esc(q.after)}</span>` : ''}
         </div>
         ${q.done ? '' : `<div class="bank">${bank}</div>
@@ -1405,13 +1510,21 @@
         return `<h2 class="ref">${esc(q.v.ref)}</h2>
           <div class="button-row"><button type="button" class="button primary" data-act="reveal">${esc(s.show)}</button></div>`;
       }
-      return `<h2 class="ref">${esc(q.v.ref)}</h2><p class="verse">${esc(q.v.text)}</p>
+      return `<h2 class="ref">${esc(q.v.ref)}</h2><p class="verse">${songText(q.v.text)}</p>
         ${q.done ? '' : `<div class="button-row">
           <button type="button" class="button primary" data-act="grade" data-ok="1">${esc(s.knew)}</button>
           <button type="button" class="button danger" data-act="grade" data-ok="0">${esc(s.notYet)}</button>
         </div>`}`;
     },
   };
+
+  function questionBody(q) {
+    if (!isSong(q)) return BODY[q.type](q);
+    if (q.type === 'songOrder') return `<h2 class="ref">${esc(q.v.ref)}</h2>${BODY.order(q)}`;
+    if (q.type === 'songFlash') return BODY.flash(q) + (q.revealed ? `<div class="button-row">${watchSong(q.v)}</div>` : '');
+    return `${q.detail ? `<h2 class="ref">${esc(q.detail)}</h2>` : ''}
+      <p class="verse">${esc(q.prompt)}</p>${optionsHtml(q, q.type === 'songFill')}`;
+  }
 
   function gameHtml() {
     const s = L();
@@ -1420,12 +1533,13 @@
     const feedback = !q.done ? '' : `
       <div class="flash ${q.correct ? 'flash-ok' : 'flash-error'}" role="status">
         <h2>${esc(q.correct ? s.correct : s.wrong)}</h2>
-        ${q.type === 'flash' ? '' : `<p><strong>${esc(q.v.ref)}</strong> — ${esc(q.v.text)}</p>`}
-        ${event ? '' : focusButton(q.v)}
+        ${flashQuestion(q) ? '' : `<p><strong>${esc(q.v.ref)}</strong> — ${songText(q.v.text)}</p>`}
+        ${isSong(q) && q.v.meaning ? `<p>${esc(q.v.meaning)}</p>` : ''}
+        ${event || isSong(q) ? '' : focusButton(q.v)}
       </div>
       <div class="button-row end next-bar"><button type="button" class="button primary" id="next" data-act="next">${esc(last ? s.finish : s.next)}</button></div>`;
     return `<div class="narrow stack">
-      <div class="card stack"><p class="eyebrow">${esc(s.ask[q.type])}</p>${BODY[q.type](q)}</div>
+      <div class="card stack"><p class="eyebrow">${esc(questionPrompt(q.type))}</p>${questionBody(q)}</div>
       ${feedback}
     </div>`;
   }
@@ -1438,10 +1552,11 @@
         <div class="row-head">
           <span class="badge ${q.correct ? 'badge-ok' : 'badge-no'}">${q.correct ? '✓' : '✗'}</span>
           <strong>${esc(q.v.ref)}</strong>
-          <small>${esc(s.types[q.type][0])}</small>
+          <small>${esc(typeLabel(q.type))}</small>
         </div>
-        <p>${esc(q.v.text)}</p>
-        ${focusButton(q.v)}
+        <p>${songText(q.v.text)}</p>
+        ${isSong(q) && q.v.meaning ? `<p>${esc(q.v.meaning)}</p>` : ''}
+        ${isSong(q) ? watchSong(q.v) : focusButton(q.v)}
       </li>`).join('');
     return `<div class="card"><h2>${esc(s.review)}</h2><ul class="rows">${rows}</ul></div>`;
   }
@@ -1484,7 +1599,7 @@
       const done = game.i + (q.done ? 1 : 0);
       return `<p class="eyebrow">${esc(s.question(game.i + 1, game.qs.length))}</p>
         <div class="hero-row">
-          <div class="hero-text"><h1>${esc(s.types[q.type][0])}</h1></div>
+          <div class="hero-text"><h1>${esc(typeLabel(q.type))}</h1></div>
           <span class="score-pill">${esc(s.score)} <b>${game.score}</b></span>
         </div>
         <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="${game.qs.length}" aria-valuenow="${done}">
@@ -1505,14 +1620,18 @@
         </div>`;
     }
     if (view === 'created') return title(s.created, event.title);
-    if (view === 'group') return title(s.church, s.group, `<p class="hero-sub">${esc(s.groupSub)}</p>`, completedPill);
+    if (view === 'group') return title(s.church, s.group,
+      `<p class="hero-sub">${esc(songSetup() ? songStrings().groupSub : s.groupSub)}</p>`, completedPill);
     if (view === 'join') return title(s.group, event.title);
     if (view === 'board') return title(s.board, event.title, `<p class="hero-sub">${esc(eventSummary())}</p>`);
+    if (view === 'songs') return title(s.church, songStrings().songs);
     if (view === 'memo') {
       return title(s.church, s.memorize, `<p class="script">${esc(s.memoTag)}</p><p class="hero-sub">${esc(s.memoSub)}</p>`);
     }
     if (view === 'loading') return title(s.church, s.loading);
     if (view === 'error') return title(s.church, s.title);
+    if (songSetup()) return title(s.church, songStrings().songs,
+      `<p class="hero-sub">${esc(songStrings().practiceSub)}</p>`, completedPill);
     return `<p class="eyebrow">${esc(s.church)}</p>
       <div class="hero-row">
         <div class="hero-text"><h1>${esc(s.title)}</h1><p class="script">${esc(s.tagline)}</p><p class="hero-sub">${esc(s.sub)}</p></div>
@@ -1535,11 +1654,12 @@
     const group = view === 'created'
       ? `<li><button type="button" data-act="showGroup" aria-current="page">${esc(s.group)}</button></li>`
       : link('#group', s.group, view === 'group');
-    return home + link('#memorize', s.memorize, view === 'memo') + group;
+    const study = Songs.all[settings.lang] ? link('#songs', songStrings().songs, view === 'songs') : '';
+    return home + link('#memorize', s.memorize, view === 'memo') + study + group;
   }
 
   function languageHtml() {
-    if (event || !['setup', 'group', 'memo', 'results'].includes(view)) return '';
+    if (event || !['setup', 'group', 'memo', 'songs', 'results'].includes(view)) return '';
     return `<div class="language-bar">
       <span id="language-label">${esc(L().language)}</span>
       <div class="language-options" role="group" aria-labelledby="language-label">
@@ -1551,10 +1671,34 @@
     </div>`;
   }
 
+  function songStudyHtml() {
+    const songs = Songs.all[settings.lang];
+    const song = songs[studySong - 1];
+    return `<div class="narrow stack">
+      <form id="song-study" class="card stack">
+        <label class="field"><span>${esc(songStrings().songs)}</span>
+          <select name="song">${verseOptions(songs, studySong)}</select>
+        </label>
+        <div class="button-row">${watchSong(song)}
+          <button type="button" class="button primary" data-act="practiceSong">${esc(L().home)}</button>
+        </div>
+      </form>
+      <div class="card stack">
+        <h2>${song.n}. ${esc(song.ref)}</h2>
+        ${song.stanzas.map((stanza, i) => stanza.length ? `<section class="stack">
+          <h3>${esc(i ? `${song.stanzaLabel} ${i}` : song.refrainLabel)}</h3>
+          ${stanza.map(([line, meaning]) => `<div><p class="verse">${esc(line)}</p>
+            ${meaning ? `<p>${esc(meaning)}</p>` : ''}</div>`).join('')}
+        </section>` : '').join('')}
+      </div>
+    </div>`;
+  }
+
   const MAIN = {
     setup: setupHtml,
     group: setupHtml,
     memo: memoHtml,
+    songs: songStudyHtml,
     created: createdHtml,
     join: joinHtml,
     game: gameHtml,
@@ -1571,7 +1715,7 @@
     document.documentElement.dataset.verses = lang(); // verse text keeps its own spacing under English menus
     document.documentElement.dataset.view = view;
     const s = L();
-    document.title = `${event ? event.title : view === 'memo' ? s.memorize : view === 'group' ? s.group : s.title} · ${s.church}`;
+    document.title = `${event ? event.title : view === 'memo' ? s.memorize : view === 'songs' ? songStrings().songs : view === 'group' ? s.group : s.title} · ${s.church}`;
     $('#language-tools').innerHTML = languageHtml();
     $('#nav').innerHTML = navHtml();
     $('#hero').innerHTML = heroHtml();
@@ -1603,6 +1747,10 @@
         save();
         memoClose(); // the verses being read are in the other language
         if (view === 'results') view = 'setup';
+        if (view === 'songs' && !Songs.all[settings.lang]) {
+          location.hash = 'practice';
+          return;
+        }
         render();
       }
       $('#language-tools [aria-pressed="true"]').focus({ preventScroll: true });
@@ -1611,6 +1759,12 @@
       const inputs = el.form.querySelectorAll('input[name="type"]');
       inputs.forEach((input) => { input.checked = true; });
       onSetupInput({ target: inputs[0] });
+    },
+    practiceSong() {
+      settings.subject = 'songs';
+      settings.songRange = { from: studySong, to: studySong };
+      save();
+      location.hash = 'practice';
     },
     countPreset(el) {
       el.form.elements.count.value = el.dataset.count;
@@ -1706,7 +1860,9 @@
     },
     check(el, q) {
       // compare the words, not chip positions: a repeated word may go in either slot
-      finish(q, q.placed.map((i) => q.chips[i]).join(' ') === q.answer.join(' '));
+      const placed = q.placed.map((i) => q.chips[i]);
+      finish(q, q.type === 'songOrder' ? placed.length === q.answer.length && placed.every((line, i) => line === q.answer[i])
+        : placed.join(' ') === q.answer.join(' '));
     },
     reveal(el, q) {
       q.revealed = true;

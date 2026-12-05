@@ -27,6 +27,22 @@ split point, the scrambled words and the wrong answers are all picked at random.
 | Word order | Tap the scrambled words in the right order |
 | Flash card | Say the verse from memory, reveal it, mark yourself |
 
+## Traditional songs
+
+In English or Tamil, choose **Traditional songs** under **Quiz content** in
+**Practice** or **Group quiz**. Select a range by booklet song number. A
+30-question round across songs 1–30 can cover each song once when the selected
+games provide a question for every song. **Sing From Memory** is self-marked
+and available in Practice. Group participants can choose either booklet edition.
+
+The **Traditional songs** tab shows stanzas and line-by-line meanings. The English
+edition displays Romanized Tamil and English meanings. The Tamil edition displays
+Tamil lyrics and Tamil explanations. Recording links use the numbered ACA Avadi
+uploads. Song 30 links to the playlist until its individual recording is available.
+
+To enable shared song quizzes, deploy the updated `apps-script/Code.gs` to the
+group quiz Apps Script web app. The existing Sheets columns also store song events.
+
 ## Memorize assistant
 
 Use **Needs focus** to mark verses from the verse list, during listening, or in quiz review.

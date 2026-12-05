@@ -21,6 +21,8 @@ var SHEETS = {
 var TOTAL_VERSES = 190;
 var MAX_QUESTIONS = 120;
 var EVENT_TYPES = ['fill', 'ref', 'verse', 'complete', 'order']; // flash card is self-marked, so not allowed
+var SONG_TYPES = ['songFill', 'songFinish', 'songNext', 'songTitle', 'songLyric', 'songMeaning', 'songFromMeaning', 'songOrder'];
+var TOTAL_SONGS = 30;
 var MAX_TIME_MS = 24 * 60 * 60 * 1000;
 
 // ---- HTTP entry points ---------------------------------------------------
@@ -68,10 +70,14 @@ function createEvent(body) {
   var title = clean(body.title, 60);
   if (!title) throw new Error('Event name is required');
   var lang = ['ta', 'te'].indexOf(body.lang) >= 0 ? body.lang : 'en';
-  var from = int(body.from, 1, TOTAL_VERSES, 'from');
-  var to = int(body.to, from, TOTAL_VERSES, 'to');
+  var requested = Array.isArray(body.types) ? body.types : [];
+  var songs = requested.some(function (t) { return SONG_TYPES.indexOf(t) >= 0; });
+  if (songs && lang === 'te') throw new Error('Song quizzes are available in English and Tamil');
+  var limit = songs ? TOTAL_SONGS : TOTAL_VERSES;
+  var from = int(body.from, 1, limit, 'from');
+  var to = int(body.to, from, limit, 'to');
   var count = int(body.count, 1, MAX_QUESTIONS, 'count');
-  var types = EVENT_TYPES.filter(function (t) { return (body.types || []).indexOf(t) >= 0; });
+  var types = (songs ? SONG_TYPES : EVENT_TYPES).filter(function (t) { return requested.indexOf(t) >= 0; });
   if (!types.length) throw new Error('Choose at least one game type');
 
   return withLock(function () {
