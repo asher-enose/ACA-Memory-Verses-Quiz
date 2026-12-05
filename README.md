@@ -37,8 +37,7 @@ and available in Practice. Group participants can choose either booklet edition.
 
 The **Traditional songs** tab shows stanzas and line-by-line meanings. The English
 edition displays Romanized Tamil and English meanings. The Tamil edition displays
-Tamil lyrics and Tamil explanations. Recording links use the numbered ACA Avadi
-uploads. Song 30 links to the playlist until its individual recording is available.
+Tamil lyrics and Tamil explanations. Each song has a direct recording link.
 
 To enable shared song quizzes, deploy the updated `apps-script/Code.gs` to the
 group quiz Apps Script web app. The existing Sheets columns also store song events.

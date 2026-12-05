@@ -40,6 +40,7 @@ window.SONG_DATA = {
     15: 'jrHzv1GhNXY', 16: 'IbBiEtpJKSs', 17: '5rSxG3eRLhU', 18: 'ODC_18LAlNo', 19: 'clwkOLlWS64', 20: 'GEQbN8c66E4',
     21: '_IJsL5YdyFg', 22: 'tHrRgB0uQuY', 23: 'M7mPqDZRu_0', 24: '02amiN6Op2I', 25: '9OObJgtL0RA',
     26: 'TX9ZoMcjHQg', 27: 'mvFULKm8NEc', 28: 'CQ-CJr7EJR8', 29: 'DyF-DKerf-U',
+    30: 'F2B-TGZ_3WM',
   },
   en: {
     1: [
