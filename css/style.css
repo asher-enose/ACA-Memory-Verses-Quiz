@@ -113,6 +113,9 @@ html[data-view="game"] .nav-links { justify-content: flex-end; }
 .hero-text { display: grid; gap: 8px; min-width: 0; }
 .hero-text h1 { overflow-wrap: anywhere; }
 .hero-sub { color: var(--secondary); font-size: 17px; }
+.learn-intros { display: grid; }
+.learn-intros > div { grid-area: 1 / 1; display: grid; align-content: start; gap: 8px; }
+.learn-intros > [aria-hidden="true"] { visibility: hidden; }
 .score-pill {
   display: inline-flex; align-items: baseline; gap: 8px; padding: 8px 22px; border-radius: var(--r-pill);
   background: rgba(255, 255, 255, 0.7); color: var(--secondary); font-weight: 500;

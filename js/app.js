@@ -1203,7 +1203,6 @@
     return `<div class="narrow stack">
     <form class="card stack" id="memo-form">
       ${memoSubjectFieldsHtml()}
-      ${Songs.all[settings.lang] ? `<div class="field"><p class="script">${esc(s.memoTag)}</p><p>${esc(s.memoSub)}</p></div>` : ''}
       ${rangeFieldsHtml()}
       ${focusFilterHtml()}
       ${focusListHtml()}
@@ -1748,18 +1747,22 @@
     if (view === 'join') return title(s.group, event.title);
     if (view === 'board') return title(s.board, event.title, `<p class="hero-sub">${esc(eventSummary())}</p>`);
     if (view === 'memo') {
-      if (Songs.all[settings.lang]) return title(s.church, s.memorize);
-      return title(s.church, s.memorize, `<p class="script">${esc(s.memoTag)}</p><p class="hero-sub">${esc(s.memoSub)}</p>`);
+      const verseIntro = `<p class="script">${esc(s.memoTag)}</p><p class="hero-sub">${esc(s.memoSub)}</p>`;
+      if (!Songs.all[settings.lang]) return title(s.church, s.memorize, verseIntro);
+      const songs = memoShowsSongs();
+      const labels = songStrings();
+      return title(s.church, s.memorize, `<div class="learn-intros">
+        <div${songs ? ' aria-hidden="true"' : ''}>${verseIntro}</div>
+        <div${songs ? '' : ' aria-hidden="true"'}><p class="script">${esc(labels.watch)}</p><p class="hero-sub">${esc(labels.memoSongsSub)}</p></div>
+      </div>`);
     }
     if (view === 'loading') return title(s.church, s.loading);
     if (view === 'error') return title(s.church, s.title);
-    if (songSetup()) return title(s.church, songStrings().songs,
-      `<p class="hero-sub">${esc(songStrings().practiceSub)}</p>`, completedPill);
-    return `<p class="eyebrow">${esc(s.church)}</p>
-      <div class="hero-row">
-        <div class="hero-text"><h1>${esc(s.title)}</h1><p class="script">${esc(s.tagline)}</p><p class="hero-sub">${esc(s.sub)}</p></div>
-        ${completedPill}
-      </div>`;
+    const songs = songSetup();
+    const heading = songs ? songStrings().songs : s.title;
+    const description = songs ? songStrings().practiceSub : s.sub;
+    return title(s.church, heading,
+      `<p class="script">${esc(s.tagline)}</p><p class="hero-sub">${esc(description)}</p>`, completedPill);
   }
 
   function navHtml() {
@@ -1800,7 +1803,6 @@
     return `<div class="narrow stack">
       <form id="song-study" class="card stack">
         ${memoSubjectFieldsHtml()}
-        <p>${esc(songStrings().memoSongsSub)}</p>
         <label class="field"><span>${esc(songStrings().songs)}</span>
           <select name="song">${verseOptions(songs, studySong)}</select>
         </label>
